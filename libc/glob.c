@@ -138,7 +138,7 @@ static int glob_with_data(struct data *data, const char *pattern, int flags, int
   d = opendir(data->path);
   if(d == NULL) {
     if(errno == ENOMEM) return GLOB_NOSPACE;
-    if((flags & GLOB_ERR) != 0 || errfun(data->path, errno) != 0) return GLOB_ABORTED;
+    if(errno != ENOENT && (errfun(data->path, errno) != 0 || (flags & GLOB_ERR) != 0)) return GLOB_ABORTED;
     return 0;
   }
   copy_slashes(data->path + data->path_len, slash_count);
@@ -149,7 +149,7 @@ static int glob_with_data(struct data *data, const char *pattern, int flags, int
     size_t saved_path_len = data->path_len;
     int tmp_errno = readdir_r(d, &(data->entry), &entry);
     if(tmp_errno != 0) {
-      if((flags & GLOB_ERR) != 0 || errfun(data->path, tmp_errno) != 0) return GLOB_ABORTED;
+      if(errfun(data->path, tmp_errno) != 0 || (flags & GLOB_ERR) != 0) return GLOB_ABORTED;
       return 0;
     }
     if(entry == NULL) break;
