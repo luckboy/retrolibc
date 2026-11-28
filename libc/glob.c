@@ -146,6 +146,7 @@ static int glob_with_data(struct data *data, const char *pattern, int flags, int
       return 0;
     }
     if(entry == NULL) break;
+    if(*(entry->d_name) == '.' && (entry->d_name[1] == '\0' || (entry->d_name[1] == '.' && entry->d_name[2] == '\0'))) continue;
     len = strlen(entry->d_name);
     if(data->path == NULL || data->path_len + len > data->max_path_len) {
       char *new_path = realloc(data->path, data->path_len + len + 1);
