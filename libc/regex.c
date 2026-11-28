@@ -21,7 +21,6 @@
 #include "priv_regex.h"
 
 #define BYTECODE_STEP   1024
-#define STACK_STEP      64
 
 struct compiler
 {
@@ -606,6 +605,8 @@ struct stack_elem
   regoff_t o;
   int sub;
 };
+
+#define STACK_STEP      ((1024 + sizeof(struct stack_elem) - 1) / sizeof(struct stack_elem))
 
 struct interpreter
 {

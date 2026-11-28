@@ -164,6 +164,7 @@ OBJS = \
 	$(BUILD_DIR)/fscanf.o \
 	$(BUILD_DIR)/getdate.o \
 	$(BUILD_DIR)/getopt.o \
+	$(BUILD_DIR)/glob.o \
 	$(BUILD_DIR)/glob_fnmatch.o \
 	$(BUILD_DIR)/gmtime_r.o \
 	$(BUILD_DIR)/localtime_r.o \
