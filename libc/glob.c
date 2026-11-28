@@ -95,12 +95,19 @@ static int add_path(const char *path, int flags, glob_t *glob, size_t slash_coun
     char **new_pathv;
     glob->__gl_pathv_capacity = ((glob->gl_offs + glob->gl_pathc + 2 + PATHV_STEP - 1) / PATHV_STEP) * PATHV_STEP;
     new_pathv = realloc(glob->gl_pathv, glob->__gl_pathv_capacity);
-    if(new_pathv == NULL) return GLOB_NOSPACE;
+    if(new_pathv == NULL) {
+      if(new_path != NULL && !is_original) free(new_path);
+      return GLOB_NOSPACE;
+    }
     glob->gl_pathv = new_pathv;
   }
   glob->gl_pathv[glob->gl_offs + glob->gl_pathc] = new_path;
   glob->gl_pathv[glob->gl_offs + glob->gl_pathc + 1] = NULL;
-  glob->gl_pathc++;
+  if(path != NULL) {
+    glob->gl_pathc++;
+  } else {
+    glob->gl_offs++;
+  }
   return 0;
 }
 
@@ -185,8 +192,9 @@ int glob(const char *pattern, int flags, int(*errfun)(const char *, int), glob_t
     glob->__gl_pathv_capacity = 0;
   }
   if((flags & GLOB_DOOFFS) != 0 && (flags & GLOB_APPEND) == 0) {
-    size_t n;
-    for(n = glob->gl_offs; n > 0; n--) {
+    size_t n = glob->gl_offs;
+    glob->gl_offs = 0;
+    for(; n > 0; n--) {
       int r = add_path(NULL, flags, glob, 0, 0, 0);
       if(r != 0) return r;
     }
