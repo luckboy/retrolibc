@@ -111,8 +111,9 @@ static int glob_with_data(struct data *data, const char *pattern, int flags, int
   pattern = one_path(pattern, &len, flags);
   pattern = skip_slashes(pattern, &slash_count, flags);
   if(data->path == NULL || data->path_len + len + slash_count > data->max_path_len) {
-    data->path = realloc(data->path, data->path_len + len + slash_count + 1);
-    if(data->path == NULL) return GLOB_NOSPACE;
+    char *new_path = realloc(data->path, data->path_len + len + slash_count + 1);
+    if(new_path == NULL) return GLOB_NOSPACE;
+    data->path = new_path;
     data->max_path_len = data->path_len + len + slash_count;
   }
   copy_pattern(data->path + data->path_len, pattern, len, flags);
@@ -147,8 +148,9 @@ static int glob_with_data(struct data *data, const char *pattern, int flags, int
     if(entry == NULL) break;
     len = strlen(entry->d_name);
     if(data->path == NULL || data->path_len + len > data->max_path_len) {
-      data->path = realloc(data->path, data->path_len + len + 1);
-      if(data->path == NULL) return GLOB_NOSPACE;
+      char *new_path = realloc(data->path, data->path_len + len + 1);
+      if(new_path == NULL) return GLOB_NOSPACE;
+      data->path = new_path;
       data->max_path_len = data->path_len + len;
     }
     strcpy(data->path + data->path_len, entry->d_name);
