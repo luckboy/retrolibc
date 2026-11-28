@@ -198,7 +198,7 @@ int glob(const char *pattern, int flags, int(*errfun)(const char *, int), glob_t
       int r = add_path(NULL, flags, glob, 0, 0, 0);
       if(r != 0) return r;
     }
-  } else {
+  } else if((flags & GLOB_APPEND) == 0) {
     glob->gl_offs = 0;
   }
   pattern = skip_slashes(pattern, &slash_count, flags);
