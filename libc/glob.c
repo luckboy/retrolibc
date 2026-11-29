@@ -126,6 +126,7 @@ static int glob_with_data(struct data *data, const char *pattern, int flags, int
   copy_pattern(data->path + data->path_len, pattern, len, flags);
   data->path_len += len;
   if(*pattern == '\0') {
+    if(data->path_len == 0) return 0;
     if(stat(data->path, &(data->stat)) == -1) {
       if(errno != ENOENT && errfun(data->path, errno) != 0) return GLOB_ABORTED;
       return 0;
@@ -135,7 +136,7 @@ static int glob_with_data(struct data *data, const char *pattern, int flags, int
     }
     return 0;
   }
-  d = opendir(data->path);
+  d = opendir(data->path_len > 0 ? data->path : ".");
   if(d == NULL) {
     if(errno == ENOMEM) return GLOB_NOSPACE;
     if(errno != ENOENT && (errfun(data->path, errno) != 0 || (flags & GLOB_ERR) != 0)) return GLOB_ABORTED;
