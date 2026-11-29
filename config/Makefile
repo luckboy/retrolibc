@@ -12,12 +12,12 @@ all: $(CONFIG_BUILD_DIR)/include/bits/config.h $(TEST_CONFIG_BUILD_DIR)/retrolib
 
 $(CONFIG_BUILD_DIR)/include/bits/config.h:
 	mkdir -p $(CONFIG_BUILD_DIR)/include/bits
-	chmod 755 ./$(TARGET_SYS)/config.sh
+	[ -x ./$(TARGET_SYS)/config.sh ] || chmod 755 ./$(TARGET_SYS)/config.sh
 	./$(TARGET_SYS)/config.sh target $(TARGET_KERNEL_VERSION) >> $(CONFIG_BUILD_DIR)/include/bits/config.h
 
 $(TEST_CONFIG_BUILD_DIR)/retrolibc_config.h:
 	mkdir -p $(TEST_CONFIG_BUILD_DIR)
-	chmod 755 ./$(HOST_SYS)/config.sh
+	[ -x ./$(HOST_SYS)/config.sh ] || chmod 755 ./$(HOST_SYS)/config.sh
 	./$(HOST_SYS)/config.sh host $(HOST_KERNEL_VERSION) >> $(TEST_CONFIG_BUILD_DIR)/retrolibc_config.h
 
 gen_config: $(CONFIG_BUILD_DIR)/include/bits/config.h $(TEST_CONFIG_BUILD_DIR)/retrolibc_config.h
