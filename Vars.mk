@@ -30,7 +30,8 @@ LIB_TYPE = static
 
 # Directory variables.
 
-CONFIG_BUILD_DIR = $(TOP_DIR)/build/$(TARGET)/config
+CONFIG_BUILD_DIR = $(TOP_DIR)/build/$(TARGET)/config/$(LIB_TYPE)
+TEST_CONFIG_BUILD_DIR = $(TOP_DIR)/build/$(HOST)/config/test
 BUILD_DIR = $(TOP_DIR)/build/$(TARGET)/$(DIR)/$(LIB_TYPE)
 TEST_BUILD_DIR = $(TOP_DIR)/build/$(HOST)/$(DIR)/test
 
@@ -53,7 +54,7 @@ HOSTCFLAGS += -I. -I./arch/$(HOST_ARCH) -I./sys/$(HOST_SYS)/$(HOST_ARCH) -I./sys
 ifdef HOST_COMMON_ARCH
 HOSTCFLAGS += -I./arch/$(HOST_COMMON_ARCH) -I./sys/$(HOST_SYS)/$(HOST_COMMON_ARCH)
 endif
-HOSTCFLAGS += -I$(CONFIG_BUILD_DIR)
+HOSTCFLAGS += -I$(TEST_CONFIG_BUILD_DIR)
 HOSTSFLAGS += $(HOSTCFLAGS) -D__ASSEMBLER__=1
 HOSTLDFLAGS += $(HOST_FLAGS) -g
 HOSTLIBS += -lm -lpthread -lcunit
