@@ -58,6 +58,53 @@ int retrolibc_toupper(int c);
 #define toupper retrolibc_toupper
 #endif
 
+/* glob.c */
+
+#define RETROLIBC_GLOB_APPEND   (1 << 0)
+#define RETROLIBC_GLOB_DOOFFS   (1 << 1)
+#define RETROLIBC_GLOB_ERR      (1 << 2)
+#define RETROLIBC_GLOB_MARK     (1 << 3)
+#define RETROLIBC_GLOB_NOCHECK  (1 << 4)
+#define RETROLIBC_GLOB_NOESCAPE (1 << 5)
+#define RETROLIBC_GLOB_NOSORT   (1 << 6)
+
+#define RETROLIBC_GLOB_ABORTED  1
+#define RETROLIBC_GLOB_NOMATCH  2
+#define RETROLIBC_GLOB_NOSPACE  3
+#define RETROLIBC_GLOB_NOSYS    4
+
+typedef struct
+{
+  size_t gl_pathc;
+  char **gl_pathv;
+  size_t gl_offs;
+  size_t __gl_pathv_capacity;
+} retrolibc_glob_t;
+
+int retrolibc_glob(const char *pattern, int flags, int(*errfun)(const char *, int), retrolibc_glob_t *glob);
+void retrolibc_globfree(retrolibc_glob_t *glob);
+
+#ifdef RETROLIBC_GLOB
+
+#define GLOB_APPEND     RETROLIBC_GLOB_APPEND
+#define GLOB_DOOFFS     RETROLIBC_GLOB_DOOFFS
+#define GLOB_ERR        RETROLIBC_GLOB_ERR
+#define GLOB_MARK       RETROLIBC_GLOB_MARK
+#define GLOB_NOCHECK    RETROLIBC_GLOB_NOCHECK
+#define GLOB_NOESCAPE   RETROLIBC_GLOB_NOESCAPE
+#define GLOB_NOSORT     RETROLIBC_GLOB_NOSORT
+
+#define GLOB_ABORTED    RETROLIBC_GLOB_ABORTED
+#define GLOB_NOMATCH    RETROLIBC_GLOB_NOMATCH
+#define GLOB_NOSPACE    RETROLIBC_GLOB_NOSPACE
+#define GLOB_NOSYS      RETROLIBC_GLOB_NOSYS
+
+#define glob_t retrolibc_glob_t
+#define glob retrolibc_glob
+#define globfree retrolibc_globfree
+
+#endif
+
 /* regex.c */
 
 #define RETROLIBC_REG_EXTENDED  (1 << 0)
@@ -619,7 +666,7 @@ int retrolibc_getopt(int argc, char * const argv[], const char *opts);
 
 const char *retrolibc___glob_fnmatch(const char *pattern, const char *s, int flags, int is_first_char);
 
-#if defined(RETROLIBC_GLOB_FNMATCH) || defined(RETROLIBC_FNMATCH)
+#if defined(RETROLIBC_GLOB_FNMATCH) || defined(RETROLIBC_FNMATCH) || defined(RETROLIBC_GLOB)
 
 #define FNM_NOMATCH     RETROLIBC_FNM_NOMATCH
 #define FNM_NOSYS       RETROLIBC_FNM_NOSYS

@@ -361,6 +361,8 @@ TEST_OBJS = \
 	$(TEST_BUILD_DIR)/test_getdate_suite.o \
 	$(TEST_BUILD_DIR)/getopt.o \
 	$(TEST_BUILD_DIR)/test_getopt_suite.o \
+	$(TEST_BUILD_DIR)/glob.o \
+	$(TEST_BUILD_DIR)/test_glob_suite.o \
 	$(TEST_BUILD_DIR)/glob_fnmatch.o \
 	$(TEST_BUILD_DIR)/test_glob_fnmatch_suite.o \
 	$(TEST_BUILD_DIR)/gmtime_r.o \

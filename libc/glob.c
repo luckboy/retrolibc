@@ -8,18 +8,22 @@
 #include <sys/stat.h> 
 #include <errno.h>
 #include <dirent.h>
-#include <fnmatch.h>
 #include <stdlib.h>
 #include <string.h>
+#ifndef TEST
+#include <fnmatch.h>
 #include <glob.h>
 #include "priv_fnmatch.h"
+#else
+#define RETROLIBC_GLOB
+#include "retrolibc.h"
+#endif
 
 #define PATHV_STEP      ((1024 + sizeof(char *) - 1) / sizeof(char *))
 
 struct data
 {
   struct stat stat;
-  struct dirent entry;
   char *path;
   size_t path_len;
   size_t max_path_len;
@@ -28,15 +32,23 @@ struct data
 
 static const char *one_path(const char *pattern, size_t *n, int flags)
 {
+  const char *new_pattern;
   size_t i;
-  for(i = *n = 0; *pattern != '\0' && *pattern != '?' && *pattern != '*' && *pattern != '['; pattern++, i++) {
+  for(new_pattern = pattern, i = *n = 0; *pattern != '\0' && *pattern != '?' && *pattern != '*' && *pattern != '['; pattern++, i++) {
+    const char *tmp_pattern = pattern;
     size_t tmp = i;
     if((flags & GLOB_NOESCAPE) == 0 && *pattern == '\\') pattern++;
-    if(*pattern == '/') *n = tmp;
+    if(*pattern == '/') {
+      new_pattern = tmp_pattern;
+      *n = tmp;
+    }
     if(*pattern == '\0') break;
   }
-  if(*pattern == '\0') *n = i;
-  return pattern;
+  if(*pattern == '\0') {
+    new_pattern = pattern;
+    *n = i;
+  }
+  return new_pattern;
 }
 
 static size_t pattern_len(const char *pattern, int flags)
@@ -114,6 +126,7 @@ static int add_path(const char *path, int flags, glob_t *glob, size_t slash_coun
 static int glob_with_data(struct data *data, const char *pattern, int flags, int(*errfun)(const char *, int), glob_t *glob)
 {
   DIR *d;
+  const char *old_pattern = pattern;
   size_t len, slash_count;
   pattern = one_path(pattern, &len, flags);
   pattern = skip_slashes(pattern, &slash_count, flags);
@@ -123,7 +136,7 @@ static int glob_with_data(struct data *data, const char *pattern, int flags, int
     data->path = new_path;
     data->max_path_len = data->path_len + len + slash_count;
   }
-  copy_pattern(data->path + data->path_len, pattern, len, flags);
+  copy_pattern(data->path + data->path_len, old_pattern, len, flags);
   data->path_len += len;
   if(*pattern == '\0') {
     if(data->path_len == 0) return 0;
@@ -147,12 +160,15 @@ static int glob_with_data(struct data *data, const char *pattern, int flags, int
   while(1) {
     struct dirent *entry;
     const char *new_pattern;
-    size_t saved_path_len = data->path_len;
-    int tmp_errno = readdir_r(d, &(data->entry), &entry);
-    if(tmp_errno != 0) {
-      if(errfun(data->path, tmp_errno) != 0 || (flags & GLOB_ERR) != 0) return GLOB_ABORTED;
+    size_t old_path_len = data->path_len;
+    int saved_errno = errno;
+    errno = 0;
+    entry = readdir(d);
+    if(entry == NULL && errno != 0) {
+      if(errfun(data->path, errno) != 0 || (flags & GLOB_ERR) != 0) return GLOB_ABORTED;
       return 0;
     }
+    errno = saved_errno;
     if(entry == NULL) break;
     if(*(entry->d_name) == '.' && (entry->d_name[1] == '\0' || (entry->d_name[1] == '.' && entry->d_name[2] == '\0'))) continue;
     len = strlen(entry->d_name);
@@ -164,13 +180,13 @@ static int glob_with_data(struct data *data, const char *pattern, int flags, int
     }
     strcpy(data->path + data->path_len, entry->d_name);
     data->path_len += len;
-    new_pattern = __glob_fnmatch(pattern, data->path, data->fnmatch_flags, 1);
+    new_pattern = __glob_fnmatch(pattern, data->path + old_path_len, data->fnmatch_flags, 1);
     if(new_pattern != NULL) {
       int r = glob_with_data(data, new_pattern, flags, errfun, glob);
       if(r != 0) return r;
     }
-    data->path[saved_path_len] = '\0';
-    data->path_len = saved_path_len;
+    data->path[old_path_len] = '\0';
+    data->path_len = old_path_len;
   }
   closedir(d);
   return 0;
