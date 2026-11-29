@@ -249,7 +249,9 @@ int glob(const char *pattern, int flags, int(*errfun)(const char *, int), glob_t
 
 void globfree(glob_t *glob)
 {
-  size_t i;
-  for(i = 0; i < glob->gl_pathc; i++) free(glob->gl_pathv[i + glob->gl_offs]);
-  free(glob->gl_pathv);
+  if(glob->gl_pathv != NULL) {
+    size_t i;
+    for(i = 0; i < glob->gl_pathc; i++) free(glob->gl_pathv[i + glob->gl_offs]);
+    free(glob->gl_pathv);
+  }
 }
