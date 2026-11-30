@@ -8,7 +8,7 @@
 #ifndef _BITS_ARCH_TYPES_H
 #define _BITS_ARCH_TYPES_H
 
-typedef unsigned long __blkcnt_t;
+typedef long __blkcnt_t;
 typedef unsigned long __dev_t;
 typedef unsigned long __fsblkcnt_t;
 typedef unsigned long __fsfilcnt_t;

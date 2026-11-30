@@ -8,28 +8,40 @@
 #ifndef _BITS_ARCH_STAT_H
 #define _BITS_ARCH_STAT_H
 
-#include <bits/types.h>
+#include <bits/config.h>
 
 struct stat
 {
-  __dev_t st_dev;
-  __ino_t st_ino;
-  __nlink_t st_nlink;
-  __mode_t st_mode;
-  __uid_t st_uid;
-  __gid_t st_gid;
+  unsigned long st_dev;
+  unsigned long st_ino;
+  unsigned long st_nlink;
+  unsigned st_mode;
+  unsigned st_uid;
+  unsigned st_gid;
   unsigned __pad0;
-  __dev_t st_rdev;
-  __off_t st_size;
-  __blksize_t st_blksize;
-  __blkcnt_t st_blocks;
-  __time_t st_atime;
+  unsigned long st_rdev;
+  long st_size;
+  long st_blksize;
+  long st_blocks;
+  long st_atime;
+#if __LINUX_VERSION_CODE >= __KERNEL_VERSION(2, 6, 0)
   unsigned long st_atimensec;
-  __time_t st_mtime;
+#else
+  unsigned long __reserved0;
+#endif
+  long st_mtime;
+#if __LINUX_VERSION_CODE >= __KERNEL_VERSION(2, 6, 0)
   unsigned long st_mtimensec;
-  __time_t st_ctime;
+#else
+  unsigned long __reserved1;
+#endif
+  long st_ctime;
+#if __LINUX_VERSION_CODE >= __KERNEL_VERSION(2, 6, 0)
   unsigned long st_ctimensec;
-  unsigned long __unused[3];
+#else
+  unsigned long __reserved2;
+#endif
+  long __unused[3];
 };
 
 #endif

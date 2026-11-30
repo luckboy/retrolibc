@@ -9,37 +9,110 @@
 #define _BITS_ARCH_STAT_H
 
 #include <bits/config.h>
-#include <bits/types.h>
+
+#ifdef __USE_FILE64
 
 struct stat
 {
-  __dev_t st_dev;
 #if __LINUX_VERSION_CODE >= __KERNEL_VERSION(2, 6, 0)
+  unsigned long long st_dev;
   unsigned char __pad0[4];
 #else
+  unsigned short st_dev;
   unsigned char __pad0[10];
 #endif
-  unsigned int __st_ino;
-  __mode_t st_mode;
-  __nlink_t st_nlink;
-  __uid_t st_uid;
-  __gid_t st_gid;
-  __dev_t st_rdev;
+  unsigned long __st_ino;
+  unsigned st_mode;
+  unsigned st_nlink;
+  unsigned long st_uid;
+  unsigned long st_gid;
 #if __LINUX_VERSION_CODE >= __KERNEL_VERSION(2, 6, 0)
+  unsigned long long st_rdev;
   unsigned char __pad3[4];
 #else
+  unsigned short st_rdev;
   unsigned char __pad3[10];
 #endif
-  __off_t st_size;
-  __blksize_t st_blksize;
-  __blkcnt_t st_blocks;
-  __time_t st_atime;
+  long long st_size;
+  long st_blksize;
+#if __LINUX_VERSION_CODE >= __KERNEL_VERSION(2, 6, 16)
+  long long st_blocks;
+#else
+#ifdef __ARMEB__
+  unsigned long __pad4;
+  long st_blocks;
+#else
+  long st_blocks;
+  unsigned long __pad4;
+#endif
+#endif
+  long st_atime;
+#if __LINUX_VERSION_CODE >= __KERNEL_VERSION(2, 6, 0)
   unsigned long st_atimensec;
-  __time_t st_mtime;
+#else
+  unsigned long __pad5;
+#endif
+  long st_mtime;
+#if __LINUX_VERSION_CODE >= __KERNEL_VERSION(2, 6, 0)
   unsigned long st_mtimensec;
-  __time_t st_ctime;
+#else
+  unsigned long __pad6;
+#endif
+  long st_ctime;
+#if __LINUX_VERSION_CODE >= __KERNEL_VERSION(2, 6, 0)
   unsigned long st_ctimensec;
-  __ino_t st_ino;
+#else
+  unsigned long __pad7;
+#endif
+  unsigned long long st_ino;
 };
+
+#else
+
+struct stat
+{
+#if __LINUX_VERSION_CODE >= __KERNEL_VERSION(2, 6, 0) && !defined(__ARMEB__)
+  unsigned long st_dev;
+#else
+  unsigned short st_dev;
+  unsigned short __pad1;
+#endif
+  unsigned long st_ino;
+  unsigned short st_mode;
+  unsigned short st_nlink;
+  unsigned short st_uid;
+  unsigned short st_gid;
+#if __LINUX_VERSION_CODE >= __KERNEL_VERSION(2, 6, 0) && !defined(__ARMEB__)
+  unsigned long st_rdev;
+#else
+  unsigned short st_rdev;
+  unsigned short __pad1;
+#endif
+  long st_size;
+  long st_blksize;
+  long st_blocks;
+  long st_atime;
+#if __LINUX_VERSION_CODE >= __KERNEL_VERSION(2, 6, 0)
+  unsigned long st_atimensec;
+#else
+  unsigned long __unused1;
+#endif
+  long st_mtime;
+#if __LINUX_VERSION_CODE >= __KERNEL_VERSION(2, 6, 0)
+  unsigned long st_mtimensec;
+#else
+  unsigned long __unused2;
+#endif
+  long st_ctime;
+#if __LINUX_VERSION_CODE >= __KERNEL_VERSION(2, 6, 0)
+  unsigned long st_ctimensec;
+#else
+  unsigned long __unused3;
+#endif
+  unsigned long __unused4;
+  unsigned long __unused5;
+};
+
+#endif
 
 #endif
