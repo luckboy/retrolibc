@@ -7,7 +7,9 @@
 # file, You can obtain one at https://mozilla.org/MPL/2.0/.
 #
 TYPE="$1"
-KERNEL_VERSION="$2"
+USE_FILE64="$2"
+USE_FS64="$3"
+KERNEL_VERSION="$4"
 
 if [ x"$KERNEL_VERSION" = x"" ]; then
     KERNEL_VERSION="`uname -r | cut -d - -f 1`"
@@ -21,15 +23,26 @@ if [ "$KERNEL_VERSION_SUBLEVEL" -gt 255 ]; then
 fi
 
 if [ x"$TYPE" = xtarget ]; then
-	echo "#ifndef _BITS_CONFIG_H"
-	echo "#define _BITS_CONFIG_H"
-    echo "#define __LINUX_VERSION_CODE `expr $KERNEL_VERSION_MAJOR \* 65536 + $KERNEL_VERSION_PATCHLEVEL \* 256 + $KERNEL_VERSION_SUBLEVEL`"
-    echo "#define __KERNEL_VERSION(a, b, c) (((a) << 16) + ((b) << 8) + ((c) > 255 ? 255 : (c)))"
-    echo "#endif"
+    HEADER_MACRO="_BITS_CONFIG_H"
+    PREFIX="__"
 else
-	echo "#ifndef _RETROLIBC_CONFIG_H"
-	echo "#define _RETROLIBC_CONFIG_H"
-    echo "#define RETROLIBC_LINUX_VERSION_CODE `expr $KERNEL_VERSION_MAJOR \* 65536 + $KERNEL_VERSION_PATCHLEVEL \* 256 + $KERNEL_VERSION_SUBLEVEL`"
-    echo "#define RETROLIBC_KERNEL_VERSION(a, b, c) (((a) << 16) + ((b) << 8) + ((c) > 255 ? 255 : (c)))"
-    echo "#endif"
+    HEADER_MACRO="_RETROLIBC_CONFIG_H"
+    PREFIX="RETROLIBC_"
 fi
+
+KERNEL_VERSION_CODE="`expr $KERNEL_VERSION_MAJOR \* 65536 + $KERNEL_VERSION_PATCHLEVEL \* 256 + $KERNEL_VERSION_SUBLEVEL`"
+
+echo "#ifndef $HEADER_MACRO"
+echo "#define $HEADER_MACRO"
+echo
+echo "#define $PREFIX""LINUX_VERSION_CODE $KERNEL_VERSION_CODE"
+echo "#define $PREFIX""KERNEL_VERSION(a, b, c) (((a) << 16) + ((b) << 8) + ((c) > 255 ? 255 : (c)))"
+echo
+if [ x"$USE_FILE64" != x"0" -a "$KERNEL_VERSION_CODE" -ge 132096 ]; then
+    echo "#define $PREFIX""USE_FILE64 1"
+fi
+if [ x"$USE_FS64" != x"0" -a "$KERNEL_VERSION_CODE" -ge 132608 ]; then
+    echo "#define $PREFIX""USE_FS64 1"
+fi
+echo
+echo "#endif"
