@@ -52,6 +52,12 @@ typedef __SIZE_TYPE__ size_t;
 #endif
 
 #if __LONG_BIT == 64 || defined(__USE_FILE64)
+typedef unsigned long shmatt_t;
+#else
+typedef unsigned short shmatt_t;
+#endif
+
+#if __LONG_BIT == 64 || defined(__USE_FILE64)
 #include <bits/arch_shmid_ds64.h>
 #else
 
@@ -65,9 +71,9 @@ struct shmid_ds
   __pid_t shm_cpid;
   __pid_t shm_lpid;
   unsigned short shm_nattch;
-  unsigned short shm_unused;
-  void *shm_unused2;
-  void *shm_unused3;
+  unsigned short __shm_unused;
+  void *__shm_unused2;
+  void *__shm_unused3;
 };
 
 #endif
