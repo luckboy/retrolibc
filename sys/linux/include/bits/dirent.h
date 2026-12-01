@@ -8,6 +8,7 @@
 #ifndef _BITS_DIRENT_H
 #define _BITS_DIRENT_H
 
+#include <bits/config.h>
 #include <bits/types.h>
 
 #define DT_UNKNOWN      0
@@ -25,7 +26,9 @@ struct dirent
   __ino_t d_ino;
   __off_t d_off;
   unsigned short d_reclen;
+#if __LONG_BIT == 64 || defined(__USE_FILE64)
   unsigned char d_type;
+#endif
   char d_name[256];
 };
 

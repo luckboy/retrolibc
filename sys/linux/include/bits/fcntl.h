@@ -53,7 +53,7 @@
 #define F_SETFD         2
 #define F_GETFL         3
 #define F_SETFL         4
-#if __LONG_BIT == 64
+#if __LONG_BIT != 64 && defined(__USE_FILE64)
 #define F_GETLK         12
 #define F_SETLK         13
 #define F_SETLKW        14
