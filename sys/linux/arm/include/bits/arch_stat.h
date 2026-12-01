@@ -24,8 +24,8 @@ struct stat
   unsigned long __st_ino;
   unsigned st_mode;
   unsigned st_nlink;
-  unsigned long st_uid;
-  unsigned long st_gid;
+  unsigned st_uid;
+  unsigned st_gid;
 #if __LINUX_VERSION_CODE >= __KERNEL_VERSION(2, 6, 0)
   unsigned long long st_rdev;
   unsigned char __pad3[4];

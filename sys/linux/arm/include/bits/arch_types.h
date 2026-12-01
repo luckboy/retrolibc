@@ -10,32 +10,38 @@
 
 #include <bits/config.h>
 
-#ifdef __USE_FS64
-typedef long long __blkcnt_t;
-#else
-typedef long __blkcnt_t;
-#endif
-
-#if __LINUX_VERSION_CODE >= __KERNEL_VERSION(2, 6, 0)
+#if __LINUX_VERSION_CODE >= __KERNEL_VERSION(2, 6, 0) && !defined(__ARMEB__)
+#ifdef __USE_FILE64
 typedef unsigned long long __dev_t;
 #else
-typedef unsigned __dev_t;
+typedef unsigned long __dev_t;
+#endif
+#else
+typedef short __dev_t;
 #endif
 
 #ifdef __USE_FS64
+typedef long long __blkcnt_t;
 typedef unsigned long long __fsblkcnt_t;
 typedef unsigned long long __fsfilcnt_t;
 #else
+typedef long __blkcnt_t;
 typedef unsigned long __fsblkcnt_t;
 typedef unsigned long __fsfilcnt_t;
 #endif
 
 #ifdef __USE_FILE64
-typedef unsigned long __nlink_t;
+typedef unsigned __gid_t;
+typedef unsigned __uid_t;
+typedef unsigned __id_t;
+typedef unsigned __nlink_t;
 typedef long long __off_t;
 typedef unsigned long long __ino_t;
 #else
-typedef unsigned __nlink_t;
+typedef unsigned short __gid_t;
+typedef unsigned short __uid_t;
+typedef unsigned __id_t;
+typedef short __nlink_t;
 typedef long __off_t;
 typedef unsigned long __ino_t;
 #endif
