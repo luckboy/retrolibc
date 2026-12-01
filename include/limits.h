@@ -8,13 +8,22 @@
 #ifndef _LIMITS_H
 #define _LIMITS_H
 
+#include <bits/config.h>
 #include <bits/long_bit.h>
+#include <bits/limits.h>
 #include <bits/page_size.h>
 #include <bits/wordsize.h>
+
+#ifdef __USE_FILE64
+#define FILESIZEBITS    64
+#else
+#define FILESIZEBITS    32
+#endif
 
 #define TZNAME_MAX      6
 
 #define PAGE_SIZE       __PAGE_SIZE
+#define PAGESIZE        PAGE_SIZE
 
 #define CHAR_BIT        8
 #define LONG_BIT        __LONG_BIT
