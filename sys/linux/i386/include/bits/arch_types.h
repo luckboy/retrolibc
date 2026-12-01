@@ -10,14 +10,10 @@
 
 #include <bits/config.h>
 
-#if __LINUX_VERSION_CODE >= __KERNEL_VERSION(2, 6, 0)
-#ifdef __USE_FILE64
+#if defined(__USE_FILE64) && __LINUX_VERSION_CODE >= __KERNEL_VERSION(2, 6, 0)
 typedef unsigned long long __dev_t;
 #else
-typedef unsigned long __dev_t;
-#endif
-#else
-typedef short __dev_t;
+typedef unsigned short __dev_t;
 #endif
 
 #ifdef __USE_FS64
