@@ -26,6 +26,8 @@ typedef unsigned long __fsblkcnt_t;
 typedef unsigned long __fsfilcnt_t;
 #endif
 
+typedef unsigned short __mode_t;
+
 #ifdef __USE_FILE64
 typedef unsigned __gid_t;
 typedef unsigned __uid_t;

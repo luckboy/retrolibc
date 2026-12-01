@@ -12,7 +12,6 @@
 
 typedef long __blksize_t;
 typedef int __key_t;
-typedef unsigned short __mode_t;
 typedef int __pid_t;
 typedef long __suseconds_t;
 typedef long __time_t;

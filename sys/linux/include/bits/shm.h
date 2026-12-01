@@ -1,0 +1,100 @@
+/*
+ * Copyright (c) 2026 Łukasz Szpakowski
+ *
+ * This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at https://mozilla.org/MPL/2.0/.
+ */
+#ifndef _BITS_SHM_H
+#define _BITS_SHM_H
+
+#include <bits/ipc.h>
+#include <bits/long_bit.h>
+#include <bits/types.h>
+
+#define SHM_R           000400
+#define SHM_W           000200
+
+#define SHM_HUGETLB     004000
+#define SHM_NORESERVE   010000
+
+#define SHM_HUGE_SHIFT  26
+#define SHM_HUGE_MASK   0x3f
+
+#define SHM_HUGE_64KB   (16 << SHM_HUGE_SHIFT)
+#define SHM_HUGE_512KB  (19 << SHM_HUGE_SHIFT)
+#define SHM_HUGE_1MB    (20 << SHM_HUGE_SHIFT)
+#define SHM_HUGE_2MB    (21 << SHM_HUGE_SHIFT)
+#define SHM_HUGE_8MB    (23 << SHM_HUGE_SHIFT)
+#define SHM_HUGE_16MB   (24 << SHM_HUGE_SHIFT)
+#define SHM_HUGE_32MB   (25 << SHM_HUGE_SHIFT)
+#define SHM_HUGE_256MB  (28 << SHM_HUGE_SHIFT)
+#define SHM_HUGE_512MB  (29 << SHM_HUGE_SHIFT)
+#define SHM_HUGE_1GB    (30 << SHM_HUGE_SHIFT)
+#define SHM_HUGE_2GB    (31 << SHM_HUGE_SHIFT)
+#define SHM_HUGE_16GB   (34 << SHM_HUGE_SHIFT)
+
+#define SHM_RDONLY      0010000
+#define SHM_RND         0020000
+#define SHM_REMAP       0040000
+#define SHM_EXEC        0100000
+
+#define SHM_LOCK        11
+#define SHM_UNLOCK      12
+
+#define SHM_STAT        13
+#define SHM_INFO        14
+#define SHM_STAT_ANY    15
+
+#ifndef _SIZE_T
+#define _SIZE_T
+typedef __SIZE_TYPE__ size_t;
+#endif
+
+#if __LONG_BIT == 64 || defined(__USE_FILE64)
+#include <bits/arch_shmid_ds64.h>
+#else
+
+struct shmid_ds
+{
+  struct ipc_perm shm_perm;
+  int sem_segsz;
+  __time_t shm_atime;
+  __time_t shm_dtime;
+  __time_t shm_ctime;
+  __pid_t shm_cpid;
+  __pid_t shm_lpid;
+  unsigned short shm_nattch;
+  unsigned short shm_unused;
+  void *shm_unused2;
+  void *shm_unused3;
+};
+
+#endif
+
+#if __LONG_BIT == 64 || defined(__USE_FILE64)
+#include <bits/arch_shminfo64.h>
+#else
+
+struct shminfo
+{
+  int shmmax;
+  int shmmin;
+  int shmmni;
+  int shmseg;
+  int shmall;
+};
+
+#endif
+
+struct shm_info
+{
+  int used_id;
+  unsigned long shm_tot;
+  unsigned long shm_rss;
+  unsigned long shm_swp;
+  unsigned long shm_attempts;
+  unsigned long shm_successes;
+};
+
+#endif
