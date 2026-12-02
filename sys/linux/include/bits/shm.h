@@ -10,6 +10,7 @@
 
 #include <bits/ipc.h>
 #include <bits/long_bit.h>
+#include <bits/page_size.h>
 #include <bits/types.h>
 
 #define SHM_R           000400
@@ -45,6 +46,8 @@
 #define SHM_STAT        13
 #define SHM_INFO        14
 #define SHM_STAT_ANY    15
+
+#define SHMLBA          __PAGE_SIZE
 
 #ifndef _SIZE_T
 #define _SIZE_T

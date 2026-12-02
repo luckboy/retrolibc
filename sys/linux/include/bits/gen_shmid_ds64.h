@@ -5,8 +5,8 @@
  * License, v. 2.0. If a copy of the MPL was not distributed with this
  * file, You can obtain one at https://mozilla.org/MPL/2.0/.
  */
-#ifndef _BITS_SHMID_DS64_H
-#define _BITS_SHMID_DS64_H
+#ifndef _BITS_GEN_SHMID_DS64_H
+#define _BITS_GEN_SHMID_DS64_H
 
 #include <bits/ipc.h>
 #include <bits/long_bit.h>
