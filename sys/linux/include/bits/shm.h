@@ -64,7 +64,7 @@ typedef unsigned short shmatt_t;
 struct shmid_ds
 {
   struct ipc_perm shm_perm;
-  int sem_segsz;
+  unsigned sem_segsz;
   __time_t shm_atime;
   __time_t shm_dtime;
   __time_t shm_ctime;
