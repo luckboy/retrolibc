@@ -33,6 +33,7 @@
 #define MAP_HUGE_SHIFT  26
 #define MAP_HUGE_MASK   0x3f
 
+#define MAP_HUGE_16KB   (14 << MAP_HUGE_SHIFT)
 #define MAP_HUGE_64KB   (16 << MAP_HUGE_SHIFT)
 #define MAP_HUGE_512KB  (19 << MAP_HUGE_SHIFT)
 #define MAP_HUGE_1MB    (20 << MAP_HUGE_SHIFT)
@@ -48,6 +49,7 @@
 
 #define MREMAP_MAYMOVE  1
 #define MREMAP_FIXED    2
+#define MREMAP_DONTUNMAP 4
 
 #define MS_ASYNC        1
 #define MS_INVALIDATE   2
