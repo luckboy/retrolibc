@@ -1,0 +1,35 @@
+ifdef FILE32
+HOST_FILE32 = 1
+endif
+
+ifdef FS32
+HOST_FS32 = 1
+endif
+
+ifdef OLD_IPC
+HOST_OLD_IPC = 1
+endif
+
+ifdef HOST_FILE32
+HOST_USE_FILE64 = 0
+else
+HOST_USE_FILE64 = 1
+endif
+
+ifdef HOST_FS32
+HOST_USE_FS64 = 0
+else
+HOST_USE_FS64 = 1
+endif
+
+ifdef HOST_OLD_IPC
+HOST_USE_IPC64 = 0
+else
+HOST_USE_IPC64 = 1
+endif
+
+HOST_OPTS = \
+	$(HOST_USE_FILE64) \
+	$(HOST_USE_FS64) \
+	$(HOST_USE_IPC64) \
+	$(HOST_KERNEL_VERSION)

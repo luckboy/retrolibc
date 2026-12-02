@@ -9,7 +9,8 @@
 TYPE="$1"
 USE_FILE64="$2"
 USE_FS64="$3"
-KERNEL_VERSION="$4"
+USE_IPC64="$4"
+KERNEL_VERSION="$5"
 
 if [ x"$KERNEL_VERSION" = x"" ]; then
     KERNEL_VERSION="`uname -r | cut -d - -f 1`"
@@ -32,17 +33,23 @@ fi
 
 KERNEL_VERSION_CODE="`expr $KERNEL_VERSION_MAJOR \* 65536 + $KERNEL_VERSION_PATCHLEVEL \* 256 + $KERNEL_VERSION_SUBLEVEL`"
 
+KERNEL_VERSION_CODE_2_4="`expr 2 \* 65536 + 4 \* 256`"
+KERNEL_VERSION_CODE_2_6="`expr 2 \* 65536 + 6 \* 256`"
+
 echo "#ifndef $HEADER_MACRO"
 echo "#define $HEADER_MACRO"
 echo
 echo "#define $PREFIX""LINUX_VERSION_CODE $KERNEL_VERSION_CODE"
 echo "#define $PREFIX""KERNEL_VERSION(a, b, c) (((a) << 16) + ((b) << 8) + ((c) > 255 ? 255 : (c)))"
 echo
-if [ x"$USE_FILE64" != x"0" -a "$KERNEL_VERSION_CODE" -ge 132096 ]; then
+if [ x"$USE_FILE64" != x"0" -a "$KERNEL_VERSION_CODE" -ge "$KERNEL_VERSION_CODE_2_4" ]; then
     echo "#define $PREFIX""USE_FILE64 1"
 fi
-if [ x"$USE_FS64" != x"0" -a "$KERNEL_VERSION_CODE" -ge 132608 ]; then
+if [ x"$USE_FS64" != x"0" -a "$KERNEL_VERSION_CODE" -ge "$KERNEL_VERSION_CODE_2_6" ]; then
     echo "#define $PREFIX""USE_FS64 1"
+fi
+if [ x"$USE_DEV64" != x"0" -a "$KERNEL_VERSION_CODE" -ge "$KERNEL_VERSION_CODE_2_4" ]; then
+    echo "#define $PREFIX""USE_IPC64 1"
 fi
 echo
 echo "#endif"
