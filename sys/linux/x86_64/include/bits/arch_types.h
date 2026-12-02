@@ -23,4 +23,11 @@ typedef unsigned long __nlink_t;
 typedef long __off_t;
 typedef unsigned long __ino_t;
 
+typedef unsigned __gid32_t;
+typedef unsigned __uid32_t;
+typedef unsigned __old_gid_t;
+typedef unsigned __old_uid_t;
+
+typedef int __ipc_pid_t;
+
 #endif

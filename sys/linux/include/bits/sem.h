@@ -26,7 +26,7 @@
 #define SEM_INFO        19
 #define SEM_STAT_ANY    20
 
-#if __LONG_BIT == 64 || defined(__USE_FILE64)
+#if __LONG_BIT == 64 || defined(__USE_IPC64)
 #include <bits/arch_semid_ds64.h>
 #else
 

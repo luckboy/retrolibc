@@ -20,7 +20,7 @@
 #define MSG_EXCEPT      020000
 #define MSG_COPY        040000
 
-#if __LONG_BIT == 64 || defined(__USE_FILE64)
+#if __LONG_BIT == 64 || defined(__USE_IPC64)
 typedef unsigned long msgqnum_t;
 typedef unsigned long msglen_t;
 #else
@@ -28,7 +28,7 @@ typedef unsigned short msgqnum_t;
 typedef unsigned short msglen_t;
 #endif
 
-#if __LONG_BIT == 64 || defined(__USE_FILE64)
+#if __LONG_BIT == 64 || defined(__USE_IPC64)
 #include <bits/arch_msqid_ds64.h>
 #else
 
@@ -45,8 +45,8 @@ struct msqid_ds
   unsigned short msg_cbytes;
   unsigned short msg_qnum;
   unsigned short msg_qbytes;
-  __pid_t msg_lspid;
-  __pid_t msg_lrpid;
+  __ipc_pid_t msg_lspid;
+  __ipc_pid_t msg_lrpid;
 };
 
 #endif

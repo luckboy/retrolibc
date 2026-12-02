@@ -39,15 +39,15 @@
 #define __SHMGET        23
 #define __SHMCTL        24
 
-#if __LONG_BIT == 64 || defined(__USE_FILE64)
+#if __LONG_BIT == 64 || defined(__USE_IPC64)
 
 struct ipc_perm
 {
   __key_t __key;
-  __uid_t uid;
-  __gid_t gid;
-  __uid_t cuid;
-  __gid_t cgid;
+  __uid32_t uid;
+  __gid32_t gid;
+  __uid32_t cuid;
+  __gid32_t cgid;
   __mode_t mode;
 #if __LINUX_VERSION_CODE >= __KERNEL_VERSION(2, 6, 31)
   unsigned char __pad1[4 - sizeof(__mode_t)];
@@ -65,10 +65,10 @@ struct ipc_perm
 struct ipc_perm
 {
   __key_t __key;
-  __uid_t uid;
-  __gid_t gid;
-  __uid_t cuid;
-  __gid_t cgid;
+  __old_uid_t uid;
+  __old_gid_t gid;
+  __old_uid_t cuid;
+  __old_gid_t cgid;
   __mode_t mode;
   unsigned short __seq;
 };
