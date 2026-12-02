@@ -49,7 +49,11 @@ struct ipc_perm
   __uid_t cuid;
   __gid_t cgid;
   __mode_t mode;
+#if __LINUX_VERSION_CODE >= __KERNEL_VERSION(2, 6, 31)
   unsigned char __pad1[4 - sizeof(__mode_t)];
+#else
+  unsigned short __pad1;
+#endif
   unsigned short __seq;
   unsigned short __pad2;
   unsigned long __unused1;
