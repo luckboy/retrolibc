@@ -37,7 +37,7 @@ struct msqid_ds
   __time_t msg_stime;
 #else
 #if __LINUX_VERSION_CODE >= __KERNEL_VERSION(4, 19, 0)
-  long long msg_stime;
+  __time64_t msg_stime;
 #else
   __time_t msg_stime;
   unsigned long __unused1;
@@ -47,7 +47,7 @@ struct msqid_ds
   __time_t msg_rtime;
 #else
 #if __LINUX_VERSION_CODE >= __KERNEL_VERSION(4, 19, 0)
-  long long msg_rtime;
+  __time64_t msg_rtime;
 #else
   __time_t msg_rtime;
   unsigned long __unused2;
@@ -57,7 +57,7 @@ struct msqid_ds
   __time_t msg_ctime;
 #else
 #if __LINUX_VERSION_CODE >= __KERNEL_VERSION(4, 19, 0)
-  long long msg_ctime;
+  __time64_t msg_ctime;
 #else
   __time_t msg_ctime;
   unsigned long __unused3;

@@ -70,7 +70,7 @@ struct shmid_ds
   __time_t shm_atime;
 #else
 #if __LINUX_VERSION_CODE >= __KERNEL_VERSION(4, 19, 0)
-  long long shm_atime;
+  __time64_t shm_atime;
 #else
   __time_t shm_atime;
   unsigned long __unused1;
@@ -80,7 +80,7 @@ struct shmid_ds
   __time_t shm_dtime;
 #else
 #if __LINUX_VERSION_CODE >= __KERNEL_VERSION(4, 19, 0)
-  long long shm_dtime;
+  __time64_t shm_dtime;
 #else
   __time_t shm_dtime;
   unsigned long __unused2;
@@ -90,7 +90,7 @@ struct shmid_ds
   __time_t shm_ctime;
 #else
 #if __LINUX_VERSION_CODE >= __KERNEL_VERSION(4, 19, 0)
-  long long shm_ctime;
+  __time64_t shm_ctime;
 #else
   __time_t shm_ctime;
   unsigned long __unused3;

@@ -19,7 +19,7 @@ struct semid_ds
   __time_t sem_otime;
 #else
 #if __LINUX_VERSION_CODE >= __KERNEL_VERSION(4, 19, 0)
-  long long sem_otime;
+  __time64_t sem_otime;
 #else
   __time_t sem_otime;
   unsigned long __unused1;
@@ -29,7 +29,7 @@ struct semid_ds
   __time_t sem_ctime;
 #else
 #if __LINUX_VERSION_CODE >= __KERNEL_VERSION(4, 19, 0)
-  long long sem_ctime;
+  __time64_t sem_ctime;
 #else
   __time_t sem_ctime;
   unsigned long __unused2;

@@ -17,13 +17,13 @@ struct semid_ds
   struct ipc_perm sem_perm;
 #ifdef __i386__
 #if __LINUX_VERSION_CODE >= __KERNEL_VERSION(4, 19, 0)
-  long long sem_otime;
+  __time64_t sem_otime;
 #else
   __time_t sem_otime;
   unsigned long __unused1;
 #endif
 #if __LINUX_VERSION_CODE >= __KERNEL_VERSION(4, 19, 0)
-  long long sem_ctime;
+  __time64_t sem_ctime;
 #else
   __time_t sem_ctime;
   unsigned long __unused2;

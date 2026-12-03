@@ -30,4 +30,6 @@ typedef unsigned __old_uid_t;
 
 typedef int __ipc_pid_t;
 
+typedef long __time64_t;
+
 #endif
