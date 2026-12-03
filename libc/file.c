@@ -234,8 +234,8 @@ int __init_file(struct __FILE *f)
 void __init_stdio(void)
 {
   struct stat buf;
-  if(fstat(stdin->fd, &buf) != -1 && !S_ISCHR(buf.st_mode) && !S_ISFIFO(buf.st_mode)) stdin->flags &= ~FILE_FLAG_LINE_BUFFERED;
-  if(fstat(stdout->fd, &buf) != -1 && !S_ISCHR(buf.st_mode) && !S_ISFIFO(buf.st_mode)) stdout->flags &= ~FILE_FLAG_LINE_BUFFERED;
+  if(fstat(stdin->fd, &buf) != -1 && !S_ISCHR(buf.st_mode)) stdin->flags &= ~FILE_FLAG_LINE_BUFFERED;
+  if(fstat(stdout->fd, &buf) != -1 && !S_ISCHR(buf.st_mode)) stdout->flags &= ~FILE_FLAG_LINE_BUFFERED;
 }
 #endif
 
