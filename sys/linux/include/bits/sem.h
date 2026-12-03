@@ -27,7 +27,7 @@
 #define SEM_STAT_ANY    20
 
 #if __LONG_BIT == 64 || defined(__USE_IPC64)
-#include <bits/arch_semid_ds64.h>
+#include <bits/arch_sembuf.h>
 #else
 
 struct semid_ds

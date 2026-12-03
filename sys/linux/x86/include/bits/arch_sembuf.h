@@ -5,8 +5,8 @@
  * License, v. 2.0. If a copy of the MPL was not distributed with this
  * file, You can obtain one at https://mozilla.org/MPL/2.0/.
  */
-#ifndef _BITS_GEN_SEMID_DS64_H
-#define _BITS_GEN_SEMID_DS64_H
+#ifndef _BITS_ARCH_SEMBUF_H
+#define _BITS_ARCH_SEMBUF_H
 
 #include <bits/ipc.h>
 #include <bits/long_bit.h>
@@ -15,25 +15,24 @@
 struct semid_ds
 {
   struct ipc_perm sem_perm;
-#if __LONG_BIT == 64
-  __time_t sem_otime;
-#else
+#ifdef __i386__
 #if __LINUX_VERSION_CODE >= __KERNEL_VERSION(4, 19, 0)
   long long sem_otime;
 #else
   __time_t sem_otime;
   unsigned long __unused1;
 #endif
-#endif
-#if __LONG_BIT == 64
-  __time_t sem_ctime;
-#else
 #if __LINUX_VERSION_CODE >= __KERNEL_VERSION(4, 19, 0)
   long long sem_ctime;
 #else
   __time_t sem_ctime;
   unsigned long __unused2;
 #endif
+#else
+  __time_t sem_otime;
+  unsigned long __unused1;
+  __time_t sem_ctime;
+  unsigned long __unused2;
 #endif
   unsigned long sem_nsems;
   unsigned long __unused3;
