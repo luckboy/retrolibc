@@ -85,16 +85,15 @@ do {                                                                    \
 
 #define SYSCALL5_NO_ERRNO(nr, res, arg1, arg2, arg3, arg4, arg5)        \
 do {                                                                    \
-  long __tmp = (long) (arg1);                                           \
   asm volatile (                                                        \
     "push %%ebx\n\t"                                                    \
-    "movl 0(%2), %%ebx\n\t"                                             \
+    "movl %2, %%ebx\n\t"                                                \
     "movl %1, %%eax\n\t"                                                \
     "int $0x80\n\t"                                                     \
     "pop %%ebx"                                                         \
     : "=a" (res) /* %0 */                                               \
     : "i" (nr), /* %1 */                                                \
-      "0" (&__tmp), /* %2 */                                            \
+      "0" ((long) (arg1)), /* %2 */                                     \
       "c" ((long) (arg2)), /* %3 */                                     \
       "d" ((long) (arg3)), /* %4 */                                     \
       "S" ((long) (arg4)), /* %5 */                                     \
