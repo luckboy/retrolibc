@@ -5,6 +5,7 @@
  * License, v. 2.0. If a copy of the MPL was not distributed with this
  * file, You can obtain one at https://mozilla.org/MPL/2.0/.
  */
+#include <inttypes.h>
 #include <stdlib.h>
 #ifndef TEST
 #include <string.h>
@@ -60,7 +61,7 @@ void *memcpy(void *d, const void *s, size_t n)
 #ifdef L_memmove
 void *memmove(void *d, const void *s, size_t n)
 {
-  if((char *) s < (char *) d && (char *) s + n > (char *) d) {
+  if((uintptr_t) d - (uintptr_t) s < n) {
     char *d2 = (char *) d + n;
     const char *s2 = (const char *) s + n;
     for(; n > 0; n--) {
