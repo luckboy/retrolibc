@@ -10,7 +10,7 @@
 
 #define SYSCALL_SET_ERRNO(res, errnum)                                  \
 do {                                                                    \
-  if((unsigned long) (res) > (unsigned long) (-1024)) {                 \
+  if((unsigned long) (res) > (unsigned long) (-1024L)) {                \
     (errnum) = -(res);                                                  \
     (res) = -1;                                                         \
   }                                                                     \
