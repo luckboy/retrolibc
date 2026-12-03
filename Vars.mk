@@ -40,9 +40,11 @@ TEST_BUILD_DIR = $(TOP_DIR)/build/$(HOST)/$(DIR)/test
 CFLAGS += $(TARGET_FLAGS) -Wall -Wformat-truncation=0 -Os -fno-builtin -fno-stack-protector -ffreestanding -nostdinc
 CFLAGS += -I$(TOP_DIR)/include -I$(TOP_DIR)/arch/$(TARGET_ARCH)/include -I$(TOP_DIR)/sys/$(TARGET_SYS)/$(TARGET_ARCH)/include -I$(TOP_DIR)/sys/$(TARGET_SYS)/include
 CFLAGS += -I. -I./arch/$(TARGET_ARCH) -I./sys/$(TARGET_SYS)/$(TARGET_ARCH) -I./sys/$(TARGET_SYS)
+CFLAGS += -I../libc -I../libc/arch/$(TARGET_ARCH) -I../libc/sys/$(TARGET_SYS)/$(TARGET_ARCH) -I../libc/sys/$(TARGET_SYS)
 ifdef TARGET_COMMON_ARCH
 CFLAGS += -I$(TOP_DIR)/arch/$(TARGET_COMMON_ARCH)/include -I$(TOP_DIR)/sys/$(TARGET_SYS)/$(TARGET_COMMON_ARCH)/include
 CFLAGS += -I./arch/$(TARGET_COMMON_ARCH) -I./sys/$(TARGET_SYS)/$(TARGET_COMMON_ARCH)
+CFLAGS += -I../libc/arch/$(TARGET_COMMON_ARCH) -I../libc/sys/$(TARGET_SYS)/$(TARGET_COMMON_ARCH)
 endif
 CFLAGS += -I$(CONFIG_BUILD_DIR)/include
 SFLAGS += $(CFLAGS) -D__ASSEMBLER__=1
@@ -51,8 +53,10 @@ SFLAGS += $(CFLAGS) -D__ASSEMBLER__=1
 
 HOSTCFLAGS += $(HOST_FLAGS) -Wall -Wformat-truncation=0 -DTEST=1 -D_XOPEN_SOURCE=1 -D_GNU_SOURCE=1 -g
 HOSTCFLAGS += -I. -I./arch/$(HOST_ARCH) -I./sys/$(HOST_SYS)/$(HOST_ARCH) -I./sys/$(HOST_SYS)
+HOSTCFLAGS += -I../libc -I./arch/$(HOST_ARCH) -I../libc/sys/$(HOST_SYS)/$(HOST_ARCH) -I../libc/sys/$(HOST_SYS)
 ifdef HOST_COMMON_ARCH
 HOSTCFLAGS += -I./arch/$(HOST_COMMON_ARCH) -I./sys/$(HOST_SYS)/$(HOST_COMMON_ARCH)
+HOSTCFLAGS += -I../libc/arch/$(HOST_COMMON_ARCH) -I../libc/sys/$(HOST_SYS)/$(HOST_COMMON_ARCH)
 endif
 HOSTCFLAGS += -I$(TEST_CONFIG_BUILD_DIR)
 HOSTSFLAGS += $(HOSTCFLAGS) -D__ASSEMBLER__=1
