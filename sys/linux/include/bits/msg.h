@@ -29,7 +29,49 @@ typedef unsigned short msglen_t;
 #endif
 
 #if __LONG_BIT == 64 || defined(__USE_IPC64)
-#include <bits/arch_msqid_ds64.h>
+
+struct msqid_ds
+{
+  struct ipc_perm msg_perm;
+#if __LONG_BIT == 64
+  __time_t msg_stime;
+#else
+#if __LINUX_VERSION_CODE >= __KERNEL_VERSION(4, 19, 0)
+  long long msg_stime;
+#else
+  __time_t msg_stime;
+  unsigned long __unused1;
+#endif
+#endif
+#if __LONG_BIT == 64
+  __time_t msg_rtime;
+#else
+#if __LINUX_VERSION_CODE >= __KERNEL_VERSION(4, 19, 0)
+  long long msg_rtime;
+#else
+  __time_t msg_rtime;
+  unsigned long __unused2;
+#endif
+#endif
+#if __LONG_BIT == 64
+  __time_t msg_ctime;
+#else
+#if __LINUX_VERSION_CODE >= __KERNEL_VERSION(4, 19, 0)
+  long long msg_ctime;
+#else
+  __time_t msg_ctime;
+  unsigned long __unused3;
+#endif
+#endif
+  unsigned long msg_cbytes;
+  unsigned long msg_qnum;
+  unsigned long msg_qbytes;
+  __pid_t msg_lspid;
+  __pid_t msg_lrpid;
+  unsigned long __unused4;
+  unsigned long __unused6;
+};
+
 #else
 
 struct msqid_ds
