@@ -45,6 +45,10 @@ void *mmap(void *addr, size_t len, int prot, int flags, int fd, off_t offset)
     errno = EINVAL;
     return MAP_FAILED;
   }
+  if(offset / PAGE_SIZE > (off_t) ULONG_MAX) {
+    errno = EOVERFLOW;
+    return MAP_FAILED;
+  }
   SYSCALL6(SYS_mmap2, r, errno, addr, len, prot, flags, fd, offset / PAGE_SIZE);
 #else
   SYSCALL6(SYS_mmap, r, errno, addr, len, prot, flags, fd, offset);
