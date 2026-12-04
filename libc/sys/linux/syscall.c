@@ -12,6 +12,7 @@
 #include <bits/config.h>
 #include <sys/mman.h>
 #include <sys/stat.h>
+#include <fcntl.h>
 #include <limits.h>
 #include "priv_syscall.h"
 
@@ -192,5 +193,47 @@ mode_t umask(mode_t cmask)
   long r;
   SYSCALL1_NO_ERRNO(SYS_umask, r, cmask);
   return (mode_t) r;
+}
+#endif
+
+/* fcntl.h */
+
+#ifdef L_creat
+int creat(const char *path, mode_t mode)
+{ return open(path, O_WRONLY | O_CREAT | O_TRUNC, mode); }
+#endif
+
+#ifdef L_fcntl
+int fcntl(int fd, int cmd, ...)
+{
+  va_list ap;
+  long arg, r;
+  va_start(ap, cmd);
+  arg = va_arg(ap, long);
+  va_end(ap);
+#if LONG_BIT != 64 && __USE_FILE64
+  if(cmd == F_SETFL) arg |= O_LARGEFILE;
+#endif
+  SYSCALL3(SYS_fcntl, r, errno, fd, cmd, arg);
+  return (int) r;
+}
+#endif
+
+#ifdef L_open
+int open(const char *path, int oflags, ...)
+{
+  mode_t mode = 0;
+  long r;
+  if((oflags & O_CREAT) != 0 || (oflags & O_TMPFILE) == O_TMPFILE) {
+    va_list ap;
+    va_start(ap, oflags);
+    mode = (mode_t) va_arg(ap, unsigned);
+    va_end(ap);
+  }
+#if LONG_BIT != 64 && __USE_FILE64
+  oflags |= O_LARGEFILE;
+#endif
+  SYSCALL3(SYS_open, r, errno, path, oflags, mode);
+  return r;
 }
 #endif

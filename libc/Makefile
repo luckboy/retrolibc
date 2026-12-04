@@ -161,9 +161,15 @@ SYSCALL_SYS_STAT_OBJS = \
 	$(BUILD_DIR)/syscall_stat.o \
 	$(BUILD_DIR)/syscall_umask.o
 
+SYSCALL_FCNTL_OBJS = \
+	$(BUILD_DIR)/syscall_creat.o \
+	$(BUILD_DIR)/syscall_fcntl.o \
+	$(BUILD_DIR)/syscall_open.o
+
 SYSCALL_OBJS = \
 	$(SYSCALL_SYS_MMAN_OBJS) \
-	$(SYSCALL_SYS_STAT_OBJS)
+	$(SYSCALL_SYS_STAT_OBJS) \
+	$(SYSCALL_FCNTL_OBJS)
 
 TIME_OBJS = \
 	$(BUILD_DIR)/time_asctime.o \
