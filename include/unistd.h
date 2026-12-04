@@ -70,7 +70,6 @@ extern "C" {
 #endif
 
 int execv(const char *path, char *const argv[]);
-void *sbrk(intptr_t inc);
 
 #ifndef _GETOPT
 #define _GETOPT
@@ -116,6 +115,7 @@ int pause(void);
 int pipe(int fds[2]);
 int readlink(const char *path, char *buf, size_t size);
 int rmdir(const char *path);
+void *sbrk(intptr_t inc);
 int setgid(gid_t gid);
 int setpgid(pid_t pid, pid_t pgid);
 pid_t setpgrp(void);
