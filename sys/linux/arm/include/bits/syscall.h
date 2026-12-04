@@ -10,10 +10,10 @@
 
 #if defined(__thumb__) || defined(__ARM_EABI__)
 #define __SYS_BASE              0
-#include "bits/sycall_eabi.h"
+#include <bits/syscall_eabi.h>
 #else
 #define __SYS_BASE              0x900000
-#include "bits/syscall_oabi.h"
+#include <bits/syscall_oabi.h>
 #endif
 
 #define SYS_sync_file_range2    SYS_arm_sync_file_range

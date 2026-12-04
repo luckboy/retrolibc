@@ -140,6 +140,31 @@ STRINGS_OBJS = \
 	$(BUILD_DIR)/strings_strcasecmp.o \
 	$(BUILD_DIR)/strings_strncasecmp.o
 
+SYSCALL_SYS_MMAN_OBJS = \
+	$(BUILD_DIR)/syscall_mlock.o \
+	$(BUILD_DIR)/syscall_mlockall.o \
+	$(BUILD_DIR)/syscall_mmap.o \
+	$(BUILD_DIR)/syscall_mprotect.o \
+	$(BUILD_DIR)/syscall_mremap.o \
+	$(BUILD_DIR)/syscall_msync.o \
+	$(BUILD_DIR)/syscall_munlock.o \
+	$(BUILD_DIR)/syscall_munmap.o
+
+SYSCALL_SYS_STAT_OBJS = \
+	$(BUILD_DIR)/syscall_chmod.o \
+	$(BUILD_DIR)/syscall_fchmod.o \
+	$(BUILD_DIR)/syscall_fstat.o \
+	$(BUILD_DIR)/syscall_lstat.o \
+	$(BUILD_DIR)/syscall_mkdir.o \
+	$(BUILD_DIR)/syscall_mkfifo.o \
+	$(BUILD_DIR)/syscall_mknod.o \
+	$(BUILD_DIR)/syscall_stat.o \
+	$(BUILD_DIR)/syscall_umask.o
+
+SYSCALL_OBJS = \
+	$(SYSCALL_SYS_MMAN_OBJS) \
+	$(SYSCALL_SYS_STAT_OBJS)
+
 TIME_OBJS = \
 	$(BUILD_DIR)/time_asctime.o \
 	$(BUILD_DIR)/time_asctime_r.o \
@@ -156,6 +181,7 @@ OBJS = \
 	$(STDLIB_OBJS) \
 	$(STRING_OBJS) \
 	$(STRINGS_OBJS) \
+	$(SYSCALL_OBJS) \
 	$(TIME_OBJS) \
 	$(BUILD_DIR)/bsearch.o \
 	$(BUILD_DIR)/efcvt.o \
@@ -422,6 +448,20 @@ $(BUILD_DIR)/string_%.o: string.c $(BUILD_DIR)/.empty
 $(BUILD_DIR)/strings_%.o: strings.c $(BUILD_DIR)/.empty
 	$(CC) $(CFLAGS) $(EXTRA_CFLAGS) -DL_$* -c -o $@ $<
 
+$(BUILD_DIR)/syscall_%.o: sys/$(TARGET_SYS)/$(TARGET_ARCH)/syscall.S $(BUILD_DIR)/.empty
+	$(CC) $(CFLAGS) $(EXTRA_CFLAGS) -DL_$* -c -o $@ $<
+
+$(BUILD_DIR)/syscall_%.o: sys/$(TARGET_SYS)/$(TARGET_ARCH)/syscall.c $(BUILD_DIR)/.empty
+	$(CC) $(CFLAGS) $(EXTRA_CFLAGS) -DL_$* -c -o $@ $<
+
+ifdef TARGET_COMMON_ARCH
+$(BUILD_DIR)/syscall_%.o: sys/$(TARGET_SYS)/$(TARGET_COMMON_ARCH)/syscall.c $(BUILD_DIR)/.empty
+	$(CC) $(CFLAGS) $(EXTRA_CFLAGS) -DL_$* -c -o $@ $<
+endif
+
+$(BUILD_DIR)/syscall_%.o: sys/$(TARGET_SYS)/syscall.c $(BUILD_DIR)/.empty
+	$(CC) $(CFLAGS) $(EXTRA_CFLAGS) -DL_$* -c -o $@ $<
+
 $(BUILD_DIR)/time_%.o: time.c $(BUILD_DIR)/.empty
 	$(CC) $(CFLAGS) $(EXTRA_CFLAGS) -DL_$* -c -o $@ $<
 
@@ -444,6 +484,20 @@ $(BUILD_DIR)/string_%.o.d: string.c $(BUILD_DIR)/.empty
 
 $(BUILD_DIR)/strings_%.o.d: strings.c $(BUILD_DIR)/.empty
 	$(CC) $(CFLAGS) $(EXTRA_CFLAGS) -DL_$* -MM -MT $(BUILD_DIR)/strings_$*.o $< > $@
+
+$(BUILD_DIR)/syscall_%.o.d: sys/$(TARGET_SYS)/$(TARGET_ARCH)/syscall.S $(BUILD_DIR)/.empty
+	$(CC) $(CFLAGS) $(EXTRA_CFLAGS) -DL_$* -MM -MT $(BUILD_DIR)/syscall_$*.o $< > $@
+
+$(BUILD_DIR)/syscall_%.o.d: sys/$(TARGET_SYS)/$(TARGET_ARCH)/syscall.c $(BUILD_DIR)/.empty
+	$(CC) $(CFLAGS) $(EXTRA_CFLAGS) -DL_$* -MM -MT $(BUILD_DIR)/syscall_$*.o $< > $@
+
+ifdef TARGET_COMMON_ARCH
+$(BUILD_DIR)/syscall_%.o.d: sys/$(TARGET_SYS)/$(TARGET_COMMON_ARCH)/syscall.c $(BUILD_DIR)/.empty
+	$(CC) $(CFLAGS) $(EXTRA_CFLAGS) -DL_$* -MM -MT $(BUILD_DIR)/syscall_$*.o $< > $@
+endif
+
+$(BUILD_DIR)/syscall_%.o.d: sys/$(TARGET_SYS)/syscall.c $(BUILD_DIR)/.empty
+	$(CC) $(CFLAGS) $(EXTRA_CFLAGS) -DL_$* -MM -MT $(BUILD_DIR)/syscall_$*.o $< > $@
 
 $(BUILD_DIR)/time_%.o.d: time.c $(BUILD_DIR)/.empty
 	$(CC) $(CFLAGS) $(EXTRA_CFLAGS) -DL_$* -MM -MT $(BUILD_DIR)/time_$*.o $< > $@
