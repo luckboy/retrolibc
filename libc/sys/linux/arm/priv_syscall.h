@@ -464,4 +464,12 @@ do {                                                                    \
   SYSCALL_SET_ERRNO((res), (errnum));                                   \
 } while(0)
 
+#ifdef __ARMEB__
+#define SYSCALL_LL1(hi, lo)     (hi)
+#define SYSCALL_LL2(hi, lo)     (lo)
+#else
+#define SYSCALL_LL1(hi, lo)     (lo)
+#define SYSCALL_LL2(hi, lo)     (hi)
+#endif
+
 #endif

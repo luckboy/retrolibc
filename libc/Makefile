@@ -166,10 +166,59 @@ SYSCALL_FCNTL_OBJS = \
 	$(BUILD_DIR)/syscall_fcntl.o \
 	$(BUILD_DIR)/syscall_open.o
 
+SYSCALL_UNISTD_OBJS = \
+	$(BUILD_DIR)/syscall_exit.o \
+	$(BUILD_DIR)/syscall_access.o \
+	$(BUILD_DIR)/syscall_brk.o \
+	$(BUILD_DIR)/syscall_chdir.o \
+	$(BUILD_DIR)/syscall_chown.o \
+	$(BUILD_DIR)/syscall_close.o \
+	$(BUILD_DIR)/syscall_dup.o \
+	$(BUILD_DIR)/syscall_dup2.o \
+	$(BUILD_DIR)/syscall_execve.o \
+	$(BUILD_DIR)/syscall_fchown.o \
+	$(BUILD_DIR)/syscall_fchdir.o \
+	$(BUILD_DIR)/syscall_fdatasync.o \
+	$(BUILD_DIR)/syscall_ftruncate.o \
+	$(BUILD_DIR)/syscall_getcwd.o \
+	$(BUILD_DIR)/syscall_getegid.o \
+	$(BUILD_DIR)/syscall_geteuid.o \
+	$(BUILD_DIR)/syscall_getgid.o \
+	$(BUILD_DIR)/syscall_getgroups.o \
+	$(BUILD_DIR)/syscall_getpgid.o \
+	$(BUILD_DIR)/syscall_getpgrp.o \
+	$(BUILD_DIR)/syscall_getpid.o \
+	$(BUILD_DIR)/syscall_getppid.o \
+	$(BUILD_DIR)/syscall_getsid.o \
+	$(BUILD_DIR)/syscall_getuid.o \
+	$(BUILD_DIR)/syscall_lchown.o \
+	$(BUILD_DIR)/syscall_link.o \
+	$(BUILD_DIR)/syscall_lseek.o \
+	$(BUILD_DIR)/syscall_nice.o \
+	$(BUILD_DIR)/syscall_pause.o \
+	$(BUILD_DIR)/syscall_pipe.o \
+	$(BUILD_DIR)/syscall_read.o \
+	$(BUILD_DIR)/syscall_setgid.o \
+	$(BUILD_DIR)/syscall_setgpid.o \
+	$(BUILD_DIR)/syscall_setpgrp.o \
+	$(BUILD_DIR)/syscall_setregid.o \
+	$(BUILD_DIR)/syscall_setreuid.o \
+	$(BUILD_DIR)/syscall_setsid.o \
+	$(BUILD_DIR)/syscall_setuid.o \
+	$(BUILD_DIR)/syscall_sleep.o \
+	$(BUILD_DIR)/syscall_symlink.o \
+	$(BUILD_DIR)/syscall_sync.o \
+	$(BUILD_DIR)/syscall_truncate.o \
+	$(BUILD_DIR)/syscall_unlink.o \
+	$(BUILD_DIR)/syscall_usleep.o \
+	$(BUILD_DIR)/syscall_vfork.o \
+	$(BUILD_DIR)/syscall_write.o
+
 SYSCALL_OBJS = \
 	$(SYSCALL_SYS_MMAN_OBJS) \
 	$(SYSCALL_SYS_STAT_OBJS) \
-	$(SYSCALL_FCNTL_OBJS)
+	$(SYSCALL_FCNTL_OBJS) \
+	$(SYSCALL_UNISTD_OBJS)
 
 TIME_OBJS = \
 	$(BUILD_DIR)/time_asctime.o \

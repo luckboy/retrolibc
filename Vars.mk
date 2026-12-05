@@ -37,7 +37,7 @@ TEST_BUILD_DIR = $(TOP_DIR)/build/$(HOST)/$(DIR)/test
 
 # Variables of flags for target.
 
-CFLAGS += $(TARGET_FLAGS) -Wall -Wformat-truncation=0 -Os -fno-builtin -fno-stack-protector -ffreestanding -nostdinc
+CFLAGS += $(TARGET_FLAGS) -Wall -Wformat-truncation=0 -Wno-unused-but-set-variable -Os -fno-builtin -fno-stack-protector -ffreestanding -nostdinc
 CFLAGS += -I$(TOP_DIR)/include -I$(TOP_DIR)/arch/$(TARGET_ARCH)/include -I$(TOP_DIR)/sys/$(TARGET_SYS)/$(TARGET_ARCH)/include -I$(TOP_DIR)/sys/$(TARGET_SYS)/include
 CFLAGS += -I. -I./arch/$(TARGET_ARCH) -I./sys/$(TARGET_SYS)/$(TARGET_ARCH) -I./sys/$(TARGET_SYS)
 CFLAGS += -I../libc -I../libc/arch/$(TARGET_ARCH) -I../libc/sys/$(TARGET_SYS)/$(TARGET_ARCH) -I../libc/sys/$(TARGET_SYS)
@@ -51,7 +51,7 @@ SFLAGS += $(CFLAGS) -D__ASSEMBLER__=1
 
 # Variables of flags for host.
 
-HOSTCFLAGS += $(HOST_FLAGS) -Wall -Wformat-truncation=0 -DTEST=1 -D_XOPEN_SOURCE=1 -D_GNU_SOURCE=1 -g
+HOSTCFLAGS += $(HOST_FLAGS) -Wall -Wformat-truncation=0 -Wno-unused-but-set-variable -DTEST=1 -D_XOPEN_SOURCE=1 -D_GNU_SOURCE=1 -g
 HOSTCFLAGS += -I. -I./arch/$(HOST_ARCH) -I./sys/$(HOST_SYS)/$(HOST_ARCH) -I./sys/$(HOST_SYS)
 HOSTCFLAGS += -I../libc -I./arch/$(HOST_ARCH) -I../libc/sys/$(HOST_SYS)/$(HOST_ARCH) -I../libc/sys/$(HOST_SYS)
 ifdef HOST_COMMON_ARCH

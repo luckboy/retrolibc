@@ -169,4 +169,7 @@ do {                                                                    \
   SYSCALL_SET_ERRNO((res), (errnum));                                   \
 } while(0)
 
+#define SYSCALL_LL1(hi, lo)     (lo)
+#define SYSCALL_LL2(hi, lo)     (hi)
+
 #endif

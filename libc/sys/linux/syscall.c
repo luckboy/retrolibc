@@ -14,6 +14,7 @@
 #include <sys/stat.h>
 #include <fcntl.h>
 #include <limits.h>
+#include <unistd.h>
 #include "priv_syscall.h"
 
 /* sys/mman.h */
@@ -238,6 +239,534 @@ int open(const char *path, int oflags, ...)
   oflags |= O_LARGEFILE;
 #endif
   SYSCALL3(SYS_open, r, errno, path, oflags, mode);
-  return r;
+  return (int) r;
+}
+#endif
+
+/* unistd.h */
+
+#ifdef L_exit
+void _exit(int status)
+{
+  long r;
+  SYSCALL1_NO_ERRNO(SYS_exit, r, status);
+}
+#endif
+
+#ifdef L_access
+int access(const char *path, int amode)
+{
+  long r;
+  SYSCALL2(SYS_access, r, errno, path, amode);
+  return (int) r;
+}
+#endif
+
+#ifdef L_brk
+int brk(void *addr)
+{
+  /* TODO */
+  errno = ENOSYS;
+  return -1;
+}
+#endif
+
+#ifdef L_chdir
+int chdir(const char *path)
+{
+  long r;
+  SYSCALL1(SYS_chdir, r, errno, path);
+  return (int) r;
+}
+#endif
+
+#ifdef L_chown 
+int chown(const char *path, uid_t owner, gid_t group)
+{
+  long r;
+#if LONG_BIT != 64 && __USE_FILE64
+  SYSCALL3(SYS_chown32, r, errno, path, owner, group);
+#else
+  SYSCALL3(SYS_chown, r, errno, path, owner, group);
+#endif
+  return (int) r;
+}
+#endif
+
+#ifdef L_close
+int close(int fd)
+{
+  long r;
+  SYSCALL1(SYS_close, r, errno, fd);
+  return (int) r;
+}
+#endif
+
+#ifdef L_dup
+int dup(int fd)
+{
+  long r;
+  SYSCALL1(SYS_dup, r, errno, fd);
+  return (int) r;
+}
+#endif
+
+#ifdef L_dup2
+int dup2(int fd, int fd2)
+{
+  long r;
+  SYSCALL2(SYS_dup2, r, errno, fd, fd2);
+  return (int) r;
+}
+#endif
+
+#ifdef L_execve
+int execve(const char *path, char *const argv[], char *const envp[])
+{
+  long r;
+  SYSCALL3(SYS_execve, r, errno, path, argv, envp);
+  return (int) r;
+}
+#endif
+
+#ifdef L_fchown
+int fchown(int fd, uid_t owner, gid_t group)
+{
+  long r;
+#if LONG_BIT != 64 && __USE_FILE64
+  SYSCALL3(SYS_fchown32, r, errno, fd, owner, group);
+#else
+  SYSCALL3(SYS_fchown, r, errno, fd, owner, group);
+#endif
+  return (int) r;
+}
+#endif
+
+#ifdef L_fchdir
+int fchdir(int fd)
+{
+  long r;
+  SYSCALL1(SYS_fchdir, r, errno, fd);
+  return (int) r;
+}
+#endif
+
+#ifdef L_fdatasync
+int fdatasync(int fd)
+{
+  long r;
+  SYSCALL1(SYS_fdatasync, r, errno, fd);
+  return (int) r;
+}
+#endif
+
+#ifdef L_fork
+pid_t fork(void)
+{
+  long r;
+  SYSCALL0(SYS_fork, r, errno);
+  return (pid_t) r;
+}
+#endif
+
+#ifdef L_fsync
+int fsync(int fd)
+{
+  long r;
+  SYSCALL1(SYS_fsync, r, errno, fd);
+  return (int) r;
+}
+#endif
+
+#ifdef L_ftruncate
+int ftruncate(int fd, off_t length)
+{
+  long r;
+#if LONG_BIT != 64 && __USE_FILE64
+  unsigned hi = length >> 32;
+  unsigned lo = length & 0xffffffffU;
+#if defined(__arm__) && defined(__ARM_EABI__)
+  SYSCALL4(SYS_ftruncate64, r, errno, fd, 0, SYSCALL_LL1(hi, lo), SYSCALL_LL2(hi, lo));
+#else
+  SYSCALL3(SYS_ftruncate64, r, errno, fd, SYSCALL_LL1(hi, lo), SYSCALL_LL2(hi, lo));
+#endif
+#else
+  SYSCALL2(SYS_ftruncate, r, errno, fd, length);
+#endif
+  return (int) r;
+}
+#endif
+
+#ifdef L_getcwd
+char *getcwd(char *buf, size_t size)
+{
+  /* TODO */
+  errno = ENOSYS;
+  return NULL;
+}
+#endif
+
+#ifdef L_getegid
+gid_t getegid(void)
+{
+  long r;
+#if LONG_BIT != 64 && __USE_FILE64
+  SYSCALL0_NO_ERRNO(SYS_getegid32, r);
+#else
+  SYSCALL0_NO_ERRNO(SYS_getegid, r);
+#endif
+  return (gid_t) r;
+}
+#endif
+
+#ifdef L_geteuid
+uid_t geteuid(void)
+{
+  long r;
+#if LONG_BIT != 64 && __USE_FILE64
+  SYSCALL0_NO_ERRNO(SYS_getegid32, r);
+#else
+  SYSCALL0_NO_ERRNO(SYS_getegid, r);
+#endif
+  return (uid_t) r;
+}
+#endif
+
+#ifdef L_getgid
+gid_t getgid(void)
+{
+  long r;
+#if LONG_BIT != 64 && __USE_FILE64
+  SYSCALL0_NO_ERRNO(SYS_getgid32, r);
+#else
+  SYSCALL0_NO_ERRNO(SYS_getgid, r);
+#endif
+  return (gid_t) r;
+}
+#endif
+
+#ifdef L_getgroups
+int getgroups(int size, gid_t list[])
+{
+  long r;
+#if LONG_BIT != 64 && __USE_FILE64
+  SYSCALL2(SYS_getgroups32, r, errno, size, list);
+#else
+  SYSCALL2(SYS_getgid, r, errno, size, list);
+#endif
+  return (int) r;
+}
+#endif
+
+#ifdef L_getpgid
+pid_t getpgid(pid_t pid)
+{
+  long r;
+  SYSCALL1(SYS_getpgid, r, errno, pid);
+  return (pid_t) r;
+}
+#endif
+
+#ifdef L_getpgrp
+pid_t getpgrp(void)
+{
+  long r;
+  SYSCALL0_NO_ERRNO(SYS_getpgrp, r);
+  return (pid_t) r;
+}
+#endif
+
+#ifdef L_getpid
+pid_t getpid(void)
+{
+  long r;
+  SYSCALL0_NO_ERRNO(SYS_getpid, r);
+  return (pid_t) r;
+}
+#endif
+
+#ifdef L_getppid
+pid_t getppid(void)
+{
+  long r;
+  SYSCALL0_NO_ERRNO(SYS_getppid, r);
+  return (pid_t) r;
+}
+#endif
+
+#ifdef L_getsid
+pid_t getsid(pid_t pid)
+{
+  long r;
+  SYSCALL1(SYS_getsid, r, errno, pid);
+  return (pid_t) r;
+}
+#endif
+
+#ifdef L_getuid
+uid_t getgid(void)
+{
+  long r;
+#if LONG_BIT != 64 && __USE_FILE64
+  SYSCALL0_NO_ERRNO(SYS_getuid32, r);
+#else
+  SYSCALL0_NO_ERRNO(SYS_getuid, r);
+#endif
+  return (uid_t) r;
+}
+#endif
+
+#ifdef L_lchown
+int lchown(const char *path, uid_t owner, gid_t group)
+{
+  long r;
+#if LONG_BIT != 64 && __USE_FILE64
+  SYSCALL3(SYS_lchown32, r, errno, path, owner, group);
+#else
+  SYSCALL3(SYS_lchown, r, errno, path, owner, group);
+#endif
+  return (int) r;
+}
+#endif
+
+#ifdef L_link
+int link(const char *path, const char *path2)
+{
+  long r;
+  SYSCALL2(SYS_link, r, errno, path, path2);
+  return (int) r;
+}
+#endif
+
+#ifdef L_lseek
+off_t lseek(int fd, off_t offset, int whence)
+{
+#if LONG_BIT != 64 && __USE_FILE64
+  long r;
+  off_t ret_offset;
+  unsigned hi = offset >> 32;
+  unsigned lo = offset & 0xffffffffU;
+  SYSCALL5(SYS__llseek, r, errno, fd, hi, lo, &ret_offset, whence);
+  return r != -1 ? ret_offset : (off_t) -1;
+#else
+  long r;
+  SYSCALL3(SYS_lseek, r, errno, fd, offset, whence);
+  return (off_t) r;
+#endif
+}
+#endif
+
+#ifdef L_nice
+int nice(int inc)
+{
+  /* TODO */
+  errno = ENOSYS;
+  return -1;
+}
+#endif
+
+#ifdef L_pause
+int pause(void)
+{
+  long r;
+  SYSCALL0(SYS_pause, r, errno);
+  return (int) r;
+}
+#endif
+
+#ifdef L_pipe
+int pipe(int fds[2])
+{
+  long r;
+  SYSCALL1(SYS_pipe, r, errno, fds);
+  return (int) r;
+}
+#endif
+
+#ifdef L_read
+ssize_t read(int fd, void *buf, size_t size)
+{
+  long r;
+  SYSCALL3(SYS_read, r, errno, fd, buf, size);
+  return (ssize_t) r;
+}
+#endif
+
+#ifdef L_readlink
+int readlink(const char *path, char *buf, size_t size)
+{
+  long r;
+  SYSCALL3(SYS_readlink, r, errno, path, buf, size);
+  return (int) r;
+}
+#endif
+
+#ifdef L_rmdir
+int rmdir(const char *path)
+{
+  long r;
+  SYSCALL1(SYS_rmdir, r, errno, path);
+  return (int) r;
+}
+#endif
+
+#ifdef L_sbrk
+void *sbrk(intptr_t inc)
+{
+  /* TODO */
+  errno = ENOSYS;
+  return (void *) (-1);
+}
+#endif
+
+#ifdef L_setgid
+int setgid(gid_t gid)
+{
+  long r;
+#if LONG_BIT != 64 && __USE_FILE64
+  SYSCALL1(SYS_setgid32, r, errno, gid);
+#else
+  SYSCALL1(SYS_setgid, r, errno, gid);
+#endif
+  return (int) r;
+}
+#endif
+
+#ifdef L_setpgid
+int setpgid(pid_t pid, pid_t pgid)
+{
+  long r;
+  SYSCALL2(SYS_setpgid, r, errno, pid, pgid);
+  return (int) r;
+}
+#endif
+
+#ifdef L_setpgrp
+pid_t setpgrp(void)
+{ return setpgid(0, 0); }
+#endif
+
+#ifdef L_setregid
+int setregid(gid_t rgid, gid_t egid)
+{
+  long r;
+#if LONG_BIT != 64 && __USE_FILE64
+  SYSCALL2(SYS_setregid32, r, errno, rgid, egid);
+#else
+  SYSCALL2(SYS_setregid, r, errno, rgid, egid);
+#endif
+  return (int) r;
+}
+#endif
+
+#ifdef L_setreuid
+int setreuid(uid_t ruid, uid_t euid)
+{
+  long r;
+#if LONG_BIT != 64 && __USE_FILE64
+  SYSCALL2(SYS_setreuid32, r, errno, ruid, euid);
+#else
+  SYSCALL2(SYS_setreuid, r, errno, ruid, euid);
+#endif
+  return (int) r;
+}
+#endif
+
+#ifdef L_setsid
+pid_t setsid(void)
+{
+  long r;
+  SYSCALL0(SYS_setsid, r, errno);
+  return (int) r;
+}
+#endif
+
+#ifdef L_setuid
+int setuid(uid_t uid)
+{
+  long r;
+#if LONG_BIT != 64 && __USE_FILE64
+  SYSCALL1(SYS_setuid32, r, errno, uid);
+#else
+  SYSCALL1(SYS_setuid, r, errno, uid);
+#endif
+  return (int) r;
+}
+#endif
+
+#ifdef L_sleep
+unsigned int sleep(unsigned int seconds)
+{
+  /* TODO */
+  errno = ENOSYS;
+  return 0;
+}
+#endif
+
+#ifdef L_symlink
+int symlink(const char *path, const char *path2)
+{
+  long r;
+  SYSCALL2(SYS_symlink, r, errno, path, path2);
+  return (int) r;
+}
+#endif
+
+#ifdef L_sync
+void sync(void)
+{
+  long r;
+  SYSCALL0_NO_ERRNO(SYS_sync, r);
+}
+#endif
+
+#ifdef L_truncate
+int truncate(const char *path, off_t length)
+{
+  long r;
+#if LONG_BIT != 64 && __USE_FILE64
+  unsigned hi = length >> 32;
+  unsigned lo = length & 0xffffffffU;
+#if defined(__arm__) && defined(__ARM_EABI__)
+  SYSCALL4(SYS_truncate64, r, errno, path, 0, SYSCALL_LL1(hi, lo), SYSCALL_LL2(hi, lo));
+#else
+  SYSCALL3(SYS_truncate64, r, errno, path, SYSCALL_LL1(hi, lo), SYSCALL_LL2(hi, lo));
+#endif
+#else
+  SYSCALL2(SYS_truncate, r, errno, path, length);
+#endif
+  return (int) r;
+}
+#endif
+
+#ifdef L_unlink
+int unlink(const char *path)
+{
+  long r;
+  SYSCALL1(SYS_unlink, r, errno, path);
+  return (int) r;
+}
+#endif
+
+#ifdef L_usleep
+int usleep(useconds_t useconds)
+{
+  /* TODO */
+  errno = ENOSYS;
+  return -1;
+}
+#endif
+
+#ifdef L_vfork
+pid_t vfork(void)
+{ return fork(); }
+#endif
+
+#ifdef L_write
+ssize_t write(int fd, const void *buf, size_t size)
+{
+  long r;
+  SYSCALL3(SYS_write, r, errno, fd, buf, size);
+  return (ssize_t) r;
 }
 #endif
