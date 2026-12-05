@@ -42,6 +42,7 @@ void *mmap(void *addr, size_t len, int prot, int flags, int fd, off_t offset)
 {
   long r;
 #if LONG_BIT != 64 && defined(__USE_FILE64)
+  unsigned long pgoffset;
   if(offset % PAGE_SIZE != 0) {
     errno = EINVAL;
     return MAP_FAILED;
@@ -50,7 +51,8 @@ void *mmap(void *addr, size_t len, int prot, int flags, int fd, off_t offset)
     errno = EOVERFLOW;
     return MAP_FAILED;
   }
-  SYSCALL6(SYS_mmap2, r, errno, addr, len, prot, flags, fd, offset / PAGE_SIZE);
+  pgoffset = offset / PAGE_SIZE;
+  SYSCALL6(SYS_mmap2, r, errno, addr, len, prot, flags, fd, pgoffset);
 #else
   SYSCALL6(SYS_mmap, r, errno, addr, len, prot, flags, fd, offset);
 #endif
