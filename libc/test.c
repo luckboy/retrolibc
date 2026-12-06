@@ -28,6 +28,7 @@ int add_stdio_suite(void);
 int add_stdlib_suite(void);
 int add_string_suite(void);
 int add_strings_suite(void);
+int add_syscall_suite(void);
 int add_time_suite(void);
 int add_bsearch_suite(void);
 int add_efcvt_suite(void);
@@ -88,6 +89,10 @@ int main(int argc, char **argv)
     return CU_get_error();
   }
   if(add_strings_suite() == -1) {
+    CU_cleanup_registry();
+    return CU_get_error();
+  }
+  if(add_syscall_suite() == -1) {
     CU_cleanup_registry();
     return CU_get_error();
   }

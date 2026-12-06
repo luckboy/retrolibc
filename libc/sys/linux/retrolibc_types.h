@@ -15,7 +15,6 @@ typedef int retrolibc_key_t;
 typedef int retrolibc_pid_t;
 typedef long retrolibc_suseconds_t;
 typedef long retrolibc_time_t;
-typedef unsigned retrolibc_uid_t;
 typedef unsigned long retrolibc_useconds_t;
 
 #endif

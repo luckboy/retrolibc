@@ -511,6 +511,7 @@ TEST_OBJS = \
 	$(TEST_STRINGS_OBJS) \
 	$(TEST_BUILD_DIR)/test_strings_suite.o \
 	$(TEST_SYSCALL_OBJS) \
+	$(TEST_BUILD_DIR)/test_syscall_suite.o \
 	$(TEST_TIME_OBJS) \
 	$(TEST_BUILD_DIR)/test_time_suite.o \
 	$(TEST_BUILD_DIR)/bsearch.o \

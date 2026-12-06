@@ -15,7 +15,6 @@ typedef int __key_t;
 typedef int __pid_t;
 typedef long __suseconds_t;
 typedef long __time_t;
-typedef unsigned __uid_t;
 typedef unsigned long __useconds_t;
 
 #endif
