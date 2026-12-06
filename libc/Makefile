@@ -179,6 +179,8 @@ SYSCALL_UNISTD_OBJS = \
 	$(BUILD_DIR)/syscall_fchown.o \
 	$(BUILD_DIR)/syscall_fchdir.o \
 	$(BUILD_DIR)/syscall_fdatasync.o \
+	$(BUILD_DIR)/syscall_fork.o \
+	$(BUILD_DIR)/syscall_fsync.o \
 	$(BUILD_DIR)/syscall_ftruncate.o \
 	$(BUILD_DIR)/syscall_getcwd.o \
 	$(BUILD_DIR)/syscall_getegid.o \
@@ -199,7 +201,7 @@ SYSCALL_UNISTD_OBJS = \
 	$(BUILD_DIR)/syscall_pipe.o \
 	$(BUILD_DIR)/syscall_read.o \
 	$(BUILD_DIR)/syscall_setgid.o \
-	$(BUILD_DIR)/syscall_setgpid.o \
+	$(BUILD_DIR)/syscall_setpgid.o \
 	$(BUILD_DIR)/syscall_setpgrp.o \
 	$(BUILD_DIR)/syscall_setregid.o \
 	$(BUILD_DIR)/syscall_setreuid.o \
@@ -403,6 +405,88 @@ TEST_STRINGS_OBJS = \
 	$(TEST_BUILD_DIR)/strings_strcasecmp.o \
 	$(TEST_BUILD_DIR)/strings_strncasecmp.o
 
+TEST_SYSCALL_SYS_MMAN_OBJS = \
+	$(TEST_BUILD_DIR)/syscall_mlock.o \
+	$(TEST_BUILD_DIR)/syscall_mlockall.o \
+	$(TEST_BUILD_DIR)/syscall_mmap.o \
+	$(TEST_BUILD_DIR)/syscall_mprotect.o \
+	$(TEST_BUILD_DIR)/syscall_mremap.o \
+	$(TEST_BUILD_DIR)/syscall_msync.o \
+	$(TEST_BUILD_DIR)/syscall_munlock.o \
+	$(TEST_BUILD_DIR)/syscall_munmap.o
+
+TEST_SYSCALL_SYS_STAT_OBJS = \
+	$(TEST_BUILD_DIR)/syscall_chmod.o \
+	$(TEST_BUILD_DIR)/syscall_fchmod.o \
+	$(TEST_BUILD_DIR)/syscall_fstat.o \
+	$(TEST_BUILD_DIR)/syscall_lstat.o \
+	$(TEST_BUILD_DIR)/syscall_mkdir.o \
+	$(TEST_BUILD_DIR)/syscall_mkfifo.o \
+	$(TEST_BUILD_DIR)/syscall_mknod.o \
+	$(TEST_BUILD_DIR)/syscall_stat.o \
+	$(TEST_BUILD_DIR)/syscall_umask.o
+
+TEST_SYSCALL_FCNTL_OBJS = \
+	$(TEST_BUILD_DIR)/syscall_creat.o \
+	$(TEST_BUILD_DIR)/syscall_fcntl.o \
+	$(TEST_BUILD_DIR)/syscall_open.o
+
+TEST_SYSCALL_UNISTD_OBJS = \
+	$(TEST_BUILD_DIR)/syscall_exit.o \
+	$(TEST_BUILD_DIR)/syscall_access.o \
+	$(TEST_BUILD_DIR)/syscall_brk.o \
+	$(TEST_BUILD_DIR)/syscall_chdir.o \
+	$(TEST_BUILD_DIR)/syscall_chown.o \
+	$(TEST_BUILD_DIR)/syscall_close.o \
+	$(TEST_BUILD_DIR)/syscall_dup.o \
+	$(TEST_BUILD_DIR)/syscall_dup2.o \
+	$(TEST_BUILD_DIR)/syscall_execve.o \
+	$(TEST_BUILD_DIR)/syscall_fchown.o \
+	$(TEST_BUILD_DIR)/syscall_fchdir.o \
+	$(TEST_BUILD_DIR)/syscall_fdatasync.o \
+	$(TEST_BUILD_DIR)/syscall_fork.o \
+	$(TEST_BUILD_DIR)/syscall_fsync.o \
+	$(TEST_BUILD_DIR)/syscall_ftruncate.o \
+	$(TEST_BUILD_DIR)/syscall_getcwd.o \
+	$(TEST_BUILD_DIR)/syscall_getegid.o \
+	$(TEST_BUILD_DIR)/syscall_geteuid.o \
+	$(TEST_BUILD_DIR)/syscall_getgid.o \
+	$(TEST_BUILD_DIR)/syscall_getgroups.o \
+	$(TEST_BUILD_DIR)/syscall_getpgid.o \
+	$(TEST_BUILD_DIR)/syscall_getpgrp.o \
+	$(TEST_BUILD_DIR)/syscall_getpid.o \
+	$(TEST_BUILD_DIR)/syscall_getppid.o \
+	$(TEST_BUILD_DIR)/syscall_getsid.o \
+	$(TEST_BUILD_DIR)/syscall_getuid.o \
+	$(TEST_BUILD_DIR)/syscall_lchown.o \
+	$(TEST_BUILD_DIR)/syscall_link.o \
+	$(TEST_BUILD_DIR)/syscall_lseek.o \
+	$(TEST_BUILD_DIR)/syscall_nice.o \
+	$(TEST_BUILD_DIR)/syscall_pause.o \
+	$(TEST_BUILD_DIR)/syscall_pipe.o \
+	$(TEST_BUILD_DIR)/syscall_read.o \
+	$(TEST_BUILD_DIR)/syscall_setgid.o \
+	$(TEST_BUILD_DIR)/syscall_setpgid.o \
+	$(TEST_BUILD_DIR)/syscall_setpgrp.o \
+	$(TEST_BUILD_DIR)/syscall_setregid.o \
+	$(TEST_BUILD_DIR)/syscall_setreuid.o \
+	$(TEST_BUILD_DIR)/syscall_setsid.o \
+	$(TEST_BUILD_DIR)/syscall_setuid.o \
+	$(TEST_BUILD_DIR)/syscall_sleep.o \
+	$(TEST_BUILD_DIR)/syscall_symlink.o \
+	$(TEST_BUILD_DIR)/syscall_sync.o \
+	$(TEST_BUILD_DIR)/syscall_truncate.o \
+	$(TEST_BUILD_DIR)/syscall_unlink.o \
+	$(TEST_BUILD_DIR)/syscall_usleep.o \
+	$(TEST_BUILD_DIR)/syscall_vfork.o \
+	$(TEST_BUILD_DIR)/syscall_write.o
+
+TEST_SYSCALL_OBJS = \
+	$(TEST_SYSCALL_SYS_MMAN_OBJS) \
+	$(TEST_SYSCALL_SYS_STAT_OBJS) \
+	$(TEST_SYSCALL_FCNTL_OBJS) \
+	$(TEST_SYSCALL_UNISTD_OBJS)
+
 TEST_TIME_OBJS = \
 	$(TEST_BUILD_DIR)/time_asctime.o \
 	$(TEST_BUILD_DIR)/time_asctime_r.o \
@@ -426,6 +510,7 @@ TEST_OBJS = \
 	$(TEST_BUILD_DIR)/test_string_suite.o \
 	$(TEST_STRINGS_OBJS) \
 	$(TEST_BUILD_DIR)/test_strings_suite.o \
+	$(TEST_SYSCALL_OBJS) \
 	$(TEST_TIME_OBJS) \
 	$(TEST_BUILD_DIR)/test_time_suite.o \
 	$(TEST_BUILD_DIR)/bsearch.o \
@@ -577,6 +662,20 @@ $(TEST_BUILD_DIR)/string_%.o: string.c $(TEST_BUILD_DIR)/.empty
 $(TEST_BUILD_DIR)/strings_%.o: strings.c $(TEST_BUILD_DIR)/.empty
 	$(HOSTCC) $(HOSTCFLAGS) -DL_$* -c -o $@ $<
 
+$(TEST_BUILD_DIR)/syscall_%.o: sys/$(TARGET_SYS)/$(TARGET_ARCH)/syscall.S $(TEST_BUILD_DIR)/.empty
+	$(HOSTCC) $(HOSTCFLAGS) -DL_$* -c -o $@ $<
+
+$(TEST_BUILD_DIR)/syscall_%.o: sys/$(TARGET_SYS)/$(TARGET_ARCH)/syscall.c $(TEST_BUILD_DIR)/.empty
+	$(HOSTCC) $(HOSTCFLAGS) -DL_$* -c -o $@ $<
+
+ifdef TARGET_COMMON_ARCH
+$(TEST_BUILD_DIR)/syscall_%.o: sys/$(TARGET_SYS)/$(TARGET_COMMON_ARCH)/syscall.c $(TEST_BUILD_DIR)/.empty
+	$(HOSTCC) $(HOSTCFLAGS) -DL_$* -c -o $@ $<
+endif
+
+$(TEST_BUILD_DIR)/syscall_%.o: sys/$(TARGET_SYS)/syscall.c $(BUILD_DIR)/.empty
+	$(HOSTCC) $(HOSTCFLAGS) -DL_$* -c -o $@ $<
+
 $(TEST_BUILD_DIR)/time_%.o: time.c $(TEST_BUILD_DIR)/.empty
 	$(HOSTCC) $(HOSTCFLAGS) -DL_$* -c -o $@ $<
 
@@ -599,6 +698,20 @@ $(TEST_BUILD_DIR)/string_%.o.d: string.c $(TEST_BUILD_DIR)/.empty
 
 $(TEST_BUILD_DIR)/strings_%.o.d: strings.c $(TEST_BUILD_DIR)/.empty
 	$(HOSTCC) $(HOSTCFLAGS) -DL_$* -MM -MT $(TEST_BUILD_DIR)/strings_$*.o $< > $@
+
+$(TEST_BUILD_DIR)/syscall_%.o.d: sys/$(TARGET_SYS)/$(TARGET_ARCH)/syscall.S $(TEST_BUILD_DIR)/.empty
+	$(HOSTCC) $(HOSTCFLAGS) -DL_$* -MM -MT $(TEST_BUILD_DIR)/syscall_$*.o $< > $@
+
+$(TEST_BUILD_DIR)/syscall_%.o.d: sys/$(TARGET_SYS)/$(TARGET_ARCH)/syscall.c $(TEST_BUILD_DIR)/.empty
+	$(HOSTCC) $(HOSTCFLAGS) -DL_$* -MM -MT $(TEST_BUILD_DIR)/syscall_$*.o $< > $@
+
+ifdef TARGET_COMMON_ARCH
+$(TEST_BUILD_DIR)/syscall_%.o.d: sys/$(TARGET_SYS)/$(TARGET_COMMON_ARCH)/syscall.c $(TEST_BUILD_DIR)/.empty
+	$(HOSTCC) $(HOSTCFLAGS) -DL_$* -MM -MT $(TEST_BUILD_DIR)/syscall_$*.o $< > $@
+endif
+
+$(TEST_BUILD_DIR)/syscall_%.o.d: sys/$(TARGET_SYS)/syscall.c $(TEST_BUILD_DIR)/.empty
+	$(HOSTCC) $(HOSTCFLAGS) -DL_$* -MM -MT $(TEST_BUILD_DIR)/syscall_$*.o $< > $@
 
 $(TEST_BUILD_DIR)/time_%.o.d: time.c $(TEST_BUILD_DIR)/.empty
 	$(HOSTCC) $(HOSTCFLAGS) -DL_$* -MM -MT $(TEST_BUILD_DIR)/time_$*.o $< > $@

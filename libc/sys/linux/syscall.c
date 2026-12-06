@@ -7,15 +7,39 @@
  */
 #include <sys/syscall.h>
 #include <errno.h>
+#include <limits.h>
 #include <stdarg.h>
 #include <stddef.h>
+#ifndef TEST
 #include <bits/config.h>
 #include <sys/mman.h>
 #include <sys/stat.h>
 #include <fcntl.h>
-#include <limits.h>
 #include <unistd.h>
+#else
+#define RETROLIBC_SYSCALL
+#include "retrolibc_syscall.h"
+#endif
 #include "priv_syscall.h"
+
+#ifndef LONG_BIT
+#define LONG_BIT        __WORDSIZE
+#endif
+
+#ifdef RETROLIBC_SYSCALL
+#undef __USE_FILE64
+#undef __USE_FS64
+#undef __USE_IPC64
+#ifdef RETROLIBC_USE_FILE64
+#define __USE_FILE64 1
+#endif
+#ifdef RETROLIBC_USE_FS64
+#define __USE_FS64 1
+#endif
+#ifdef RETROLIBC_USE_IPC64
+#define __USE_IPC64 1
+#endif
+#endif
 
 /* sys/mman.h */
 
@@ -41,7 +65,7 @@ int mlockall(int flags)
 void *mmap(void *addr, size_t len, int prot, int flags, int fd, off_t offset)
 {
   long r;
-#if LONG_BIT != 64 && defined(__USE_FILE64)
+#if (LONG_BIT != 64 && defined(__USE_FILE64)) || !defined(SYS_mmap)
   unsigned long pgoffset;
   if(offset % PAGE_SIZE != 0) {
     errno = EINVAL;
@@ -454,7 +478,7 @@ int getgroups(int size, gid_t list[])
 #if LONG_BIT != 64 && __USE_FILE64
   SYSCALL2(SYS_getgroups32, r, errno, size, list);
 #else
-  SYSCALL2(SYS_getgid, r, errno, size, list);
+  SYSCALL2(SYS_getgroups, r, errno, size, list);
 #endif
   return (int) r;
 }
@@ -506,7 +530,7 @@ pid_t getsid(pid_t pid)
 #endif
 
 #ifdef L_getuid
-uid_t getgid(void)
+uid_t getuid(void)
 {
   long r;
 #if LONG_BIT != 64 && __USE_FILE64
