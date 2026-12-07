@@ -71,10 +71,12 @@ void *mmap(void *addr, size_t len, int prot, int flags, int fd, off_t offset)
     errno = EINVAL;
     return MAP_FAILED;
   }
+#ifdef __USE_FILE64
   if(offset / PAGE_SIZE > (off_t) ULONG_MAX) {
     errno = EOVERFLOW;
     return MAP_FAILED;
   }
+#endif
   pgoffset = offset / PAGE_SIZE;
   SYSCALL6(SYS_mmap2, r, errno, addr, len, prot, flags, fd, pgoffset);
 #else
