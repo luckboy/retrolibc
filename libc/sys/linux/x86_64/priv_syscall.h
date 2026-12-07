@@ -102,7 +102,7 @@ do {                                                                    \
       "d" ((long) (arg3)), /* %4 */                                     \
       "g" ((long) (arg4)), /* %5 */                                     \
       "g" ((long) (arg5)), /* %6 */                                     \
-      "g" ((long) (arg5))  /* %7 */                                     \
+      "g" ((long) (arg6))  /* %7 */                                     \
     : "memory", "cc", "rcx", "r11", "r10", "r8", "r9");                 \
 } while(0)
 

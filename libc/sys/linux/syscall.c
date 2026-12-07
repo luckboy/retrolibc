@@ -78,7 +78,18 @@ void *mmap(void *addr, size_t len, int prot, int flags, int fd, off_t offset)
   pgoffset = offset / PAGE_SIZE;
   SYSCALL6(SYS_mmap2, r, errno, addr, len, prot, flags, fd, pgoffset);
 #else
+#if defined(__i386__) || defined(__arm__)
+  long args[6];
+  args[0] = (long) addr;
+  args[1] = (long) len;
+  args[2] = (long) prot;
+  args[3] = (long) flags;
+  args[4] = (long) fd;
+  args[5] = (long) offset;
+  SYSCALL1(SYS_mmap, r, errno, args);
+#else
   SYSCALL6(SYS_mmap, r, errno, addr, len, prot, flags, fd, offset);
+#endif
 #endif
   return (void *) r;
 }

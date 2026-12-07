@@ -200,6 +200,9 @@ SYSCALL_UNISTD_OBJS = \
 	$(BUILD_DIR)/syscall_pause.o \
 	$(BUILD_DIR)/syscall_pipe.o \
 	$(BUILD_DIR)/syscall_read.o \
+	$(BUILD_DIR)/syscall_readlink.o \
+	$(BUILD_DIR)/syscall_rmdir.o \
+	$(BUILD_DIR)/syscall_sbrk.o \
 	$(BUILD_DIR)/syscall_setgid.o \
 	$(BUILD_DIR)/syscall_setpgid.o \
 	$(BUILD_DIR)/syscall_setpgrp.o \
@@ -465,6 +468,9 @@ TEST_SYSCALL_UNISTD_OBJS = \
 	$(TEST_BUILD_DIR)/syscall_pause.o \
 	$(TEST_BUILD_DIR)/syscall_pipe.o \
 	$(TEST_BUILD_DIR)/syscall_read.o \
+	$(TEST_BUILD_DIR)/syscall_readlink.o \
+	$(TEST_BUILD_DIR)/syscall_rmdir.o \
+	$(TEST_BUILD_DIR)/syscall_sbrk.o \
 	$(TEST_BUILD_DIR)/syscall_setgid.o \
 	$(TEST_BUILD_DIR)/syscall_setpgid.o \
 	$(TEST_BUILD_DIR)/syscall_setpgrp.o \
