@@ -25,7 +25,7 @@ char *__nosys_getcwd(char *buf, size_t size)
   ino_t root_ino;
   char *dot_dot;
   size_t i, dot_dot_len;
-  if(stat("/", &stat_buf) == -1) return NULL;
+  if(lstat("/", &stat_buf) == -1) return NULL;
   root_dev = stat_buf.st_dev;
   root_ino = stat_buf.st_ino;
   i = size;
@@ -38,7 +38,7 @@ char *__nosys_getcwd(char *buf, size_t size)
   dot_dot = strdup("..");
   if(dot_dot == NULL) return NULL;
   dot_dot_len = 2;
-  if(stat(".", &stat_buf) == -1) return NULL;
+  if(lstat(".", &stat_buf) == -1) return NULL;
   while(stat_buf.st_dev != root_dev || stat_buf.st_ino != root_ino) {
     DIR *d;
     struct dirent *entry;
@@ -63,7 +63,7 @@ char *__nosys_getcwd(char *buf, size_t size)
       strcpy(path, dot_dot);
       path[dot_dot_len] = '/';
       strcpy(path + dot_dot_len + 1, entry->d_name);
-      if(stat(path, &stat_buf) != -1 && stat_buf.st_dev == dot_dot_dev && stat_buf.st_ino == dot_dot_ino) break;
+      if(lstat(path, &stat_buf) != -1 && stat_buf.st_dev == dot_dot_dev && stat_buf.st_ino == dot_dot_ino) break;
       free(path);
     }
     if(entry == NULL) {
@@ -81,7 +81,7 @@ char *__nosys_getcwd(char *buf, size_t size)
     buf[i] = '/';
     memcpy(buf + i + 1, entry->d_name, name_len);
     closedir(d);
-    if(stat(dot_dot, &stat_buf) == -1) {
+    if(lstat(dot_dot, &stat_buf) == -1) {
       free(dot_dot);
       return NULL;
     }
