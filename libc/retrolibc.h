@@ -729,6 +729,14 @@ void retrolibc_free(void *p);
 #define __abbreviated_month_names retrolibc___abbreviated_month_names
 #endif
 
+/* nosys_getcwd.c */
+
+char *retrolibc___nosys_getcwd(char *buf, size_t size);
+
+#ifdef RETROLIBC_NOSYS_GETCWD
+#define __nosys_getcwd retrolibc___nosys_getcwd
+#endif
+
 /* qsort.c */
 
 void retrolibc_qsort(void *base, size_t n, size_t size, int (*cmp)(const void *, const void *));

@@ -11,7 +11,12 @@
 #include <errno.h>
 #include <stdlib.h>
 #include <string.h>
+#ifndef TEST
 #include "priv_nosys.h"
+#else
+#define RETROLIBC_NOSYS_GETCWD
+#include "retrolibc.h"
+#endif
 
 char *__nosys_getcwd(char *buf, size_t size)
 {

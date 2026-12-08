@@ -546,6 +546,8 @@ TEST_OBJS = \
 	$(TEST_BUILD_DIR)/malloc.o \
 	$(TEST_BUILD_DIR)/test_malloc_suite.o \
 	$(TEST_BUILD_DIR)/month_names.o \
+	$(TEST_BUILD_DIR)/nosys_getcwd.o \
+	$(TEST_BUILD_DIR)/test_nosys_getcwd_suite.o \
 	$(TEST_BUILD_DIR)/qsort.o \
 	$(TEST_BUILD_DIR)/test_qsort_suite.o \
 	$(TEST_BUILD_DIR)/regex.o \
