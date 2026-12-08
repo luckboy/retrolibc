@@ -9,6 +9,7 @@
 #include <sys/stat.h>
 #include <errno.h>
 #include <fcntl.h>
+#include <limits.h>
 #include <stdlib.h>
 #include <string.h>
 #include <unistd.h>
@@ -341,6 +342,15 @@ static void test_ftruncate_truncates_file(void)
   CU_ASSERT_STRING_EQUAL(s, "abc");  
 }
 
+static void test_getcwd_returns_current_work_directory(void)
+{
+  static char expected_buf[PATH_MAX];
+  static char buf[PATH_MAX];
+  getcwd(expected_buf, PATH_MAX);
+  CU_ASSERT_PTR_EQUAL(retrolibc_getcwd(buf, PATH_MAX), buf);
+  CU_ASSERT_STRING_EQUAL(buf, expected_buf);
+}
+
 static void test_getegid_returns_effective_group_identifier(void)
 { CU_ASSERT_EQUAL(retrolibc_getegid(), (retrolibc_gid_t) getegid()); }
 
@@ -511,6 +521,7 @@ int add_syscall_suite(void)
   if(CU_add_test(suite, "dup duplicates fd", test_dup_duplicates_fd) == NULL) return -1;
   if(CU_add_test(suite, "dup2 duplicates fd as other fd", test_dup2_duplicates_fd_as_other_fd) == NULL) return -1;
   if(CU_add_test(suite, "ftruncate truncates file", test_ftruncate_truncates_file) == NULL) return -1;
+  if(CU_add_test(suite, "getcwd returns current work directory", test_getcwd_returns_current_work_directory) == NULL) return -1;
   if(CU_add_test(suite, "getegid returns effective group identifier", test_getegid_returns_effective_group_identifier) == NULL) return -1;
   if(CU_add_test(suite, "getegid returns effective user identifier", test_geteuid_returns_effective_user_identifier) == NULL) return -1;
   if(CU_add_test(suite, "getgroups returns group identifiers", test_getgroups_returns_group_identifiers) == NULL) return -1;

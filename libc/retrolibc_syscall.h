@@ -215,4 +215,12 @@ ssize_t retrolibc_write(int fd, const void *buf, size_t size);
 #define write retrolibc_write
 #endif
 
+/* nosys_getcwd.c */
+
+char *retrolibc___nosys_getcwd(char *buf, size_t size);
+
+#ifdef RETROLIBC_SYSCALL
+#define __nosys_getcwd retrolibc___nosys_getcwd
+#endif
+
 #endif
