@@ -69,6 +69,7 @@ char *__nosys_getcwd(char *buf, size_t size)
     if(entry == NULL) {
       closedir(d);
       free(dot_dot);
+      errno = ENOENT;
       return NULL;
     }
     if(name_len + 1 > i) {
