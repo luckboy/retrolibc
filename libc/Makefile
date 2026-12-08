@@ -256,6 +256,7 @@ OBJS = \
 	$(BUILD_DIR)/localtime_r.o \
 	$(BUILD_DIR)/malloc.o \
 	$(BUILD_DIR)/month_names.o \
+	$(BUILD_DIR)/nosys_getcwd.o \
 	$(BUILD_DIR)/qsort.o \
 	$(BUILD_DIR)/rand.o \
 	$(BUILD_DIR)/random.o \
