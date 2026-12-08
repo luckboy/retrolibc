@@ -441,8 +441,12 @@ int ftruncate(int fd, off_t length)
 char *getcwd(char *buf, size_t size)
 {
   long r;
+  int saved_errno = errno;
   SYSCALL2(SYS_getcwd, r, errno, buf, size);
-  if(r == -1 && errno == ENOSYS) return __nosys_getcwd(buf, size);
+  if(r == -1 && errno == ENOSYS) {
+    errno = saved_errno;
+    return __nosys_getcwd(buf, size);
+  }
   return r != -1 ? buf : NULL;
 }
 #endif
