@@ -16,6 +16,7 @@
 #include <sys/stat.h>
 #include <fcntl.h>
 #include <unistd.h>
+#include "priv_nosys.h"
 #else
 #define RETROLIBC_SYSCALL
 #include "retrolibc_syscall.h"
@@ -439,9 +440,10 @@ int ftruncate(int fd, off_t length)
 #ifdef L_getcwd
 char *getcwd(char *buf, size_t size)
 {
-  /* TODO */
-  errno = ENOSYS;
-  return NULL;
+  long r;
+  SYSCALL2(SYS_getcwd, r, errno, buf, size);
+  if(r == -1 && errno == ENOSYS) return __nosys_getcwd(buf, size);
+  return r != -1 ? buf : NULL;
 }
 #endif
 
