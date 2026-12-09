@@ -48,7 +48,7 @@ fi
 if [ x"$USE_FS64" != x"0" -a "$KERNEL_VERSION_CODE" -ge "$KERNEL_VERSION_CODE_2_6" ]; then
     echo "#define $PREFIX""USE_FS64 1"
 fi
-if [ x"$USE_DEV64" != x"0" -a "$KERNEL_VERSION_CODE" -ge "$KERNEL_VERSION_CODE_2_4" ]; then
+if [ x"$USE_IPC64" != x"0" -a "$KERNEL_VERSION_CODE" -ge "$KERNEL_VERSION_CODE_2_4" ]; then
     echo "#define $PREFIX""USE_IPC64 1"
 fi
 echo
