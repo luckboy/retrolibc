@@ -10,7 +10,8 @@ TYPE="$1"
 USE_FILE64="$2"
 USE_FS64="$3"
 USE_IPC64="$4"
-KERNEL_VERSION="$5"
+USE_RT_SIGNAL="$5"
+KERNEL_VERSION="$6"
 
 if [ x"$KERNEL_VERSION" = x"" ]; then
     KERNEL_VERSION="`uname -r | cut -d - -f 1`"
@@ -33,6 +34,7 @@ fi
 
 KERNEL_VERSION_CODE="`expr $KERNEL_VERSION_MAJOR \* 65536 + $KERNEL_VERSION_PATCHLEVEL \* 256 + $KERNEL_VERSION_SUBLEVEL`"
 
+KERNEL_VERSION_CODE_2_2="`expr 2 \* 65536 + 2 \* 256`"
 KERNEL_VERSION_CODE_2_4="`expr 2 \* 65536 + 4 \* 256`"
 KERNEL_VERSION_CODE_2_6="`expr 2 \* 65536 + 6 \* 256`"
 
@@ -50,6 +52,9 @@ if [ x"$USE_FS64" != x"0" -a "$KERNEL_VERSION_CODE" -ge "$KERNEL_VERSION_CODE_2_
 fi
 if [ x"$USE_IPC64" != x"0" -a "$KERNEL_VERSION_CODE" -ge "$KERNEL_VERSION_CODE_2_4" ]; then
     echo "#define $PREFIX""USE_IPC64 1"
+fi
+if [ x"$USE_RT_SIGNAL" != x"0" -a "$KERNEL_VERSION_CODE" -ge "$KERNEL_VERSION_CODE_2_2" ]; then
+    echo "#define $PREFIX""USE_RT_SIGNAL 1"
 fi
 echo
 echo "#endif"

@@ -10,6 +10,10 @@ ifdef OLD_IPC
 HOST_OLD_IPC = 1
 endif
 
+ifdef OLD_SIGNAL
+HOST_OLD_SIGNAL = 1
+endif
+
 ifdef HOST_FILE32
 HOST_USE_FILE64 = 0
 else
@@ -28,8 +32,15 @@ else
 HOST_USE_IPC64 = 1
 endif
 
+ifdef HOST_OLD_SIGNAL
+HOST_USE_RT_SIGNAL = 0
+else
+HOST_USE_RT_SIGNAL = 1
+endif
+
 HOST_OPTS = \
 	$(HOST_USE_FILE64) \
 	$(HOST_USE_FS64) \
 	$(HOST_USE_IPC64) \
+	$(HOST_USE_RT_SIGNAL) \
 	$(HOST_KERNEL_VERSION)
