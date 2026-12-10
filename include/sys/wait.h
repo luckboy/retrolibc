@@ -8,6 +8,7 @@
 #ifndef _SYS_WAIT_H
 #define _SYS_WAIT_H
 
+#include <bits/rusage.h>
 #include <bits/types.h>
 #include <bits/wait.h>
 
@@ -21,6 +22,7 @@ extern "C" {
 #endif
 
 pid_t wait(int *wstatus);
+pid_t wait3(int *wstatus, int options, struct rusage *usage);
 pid_t waitpid(pid_t pid, int *wstatus, int options);
 
 #ifdef __cplusplus
