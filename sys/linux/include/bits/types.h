@@ -11,10 +11,12 @@
 #include <bits/arch_types.h>
 
 typedef long __blksize_t;
+typedef long __clock_t;
 typedef int __key_t;
 typedef int __pid_t;
 typedef long __suseconds_t;
 typedef long __time_t;
+typedef int __timer_t;
 typedef unsigned long __useconds_t;
 
 #endif

@@ -23,7 +23,7 @@ typedef __blksize_t blksize_t;
 
 #ifndef _CLOCK_T
 #define _CLOCK_T
-typedef long clock_t;
+typedef __clock_t clock_t;
 #endif
 
 #ifndef _DEV_T
