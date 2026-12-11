@@ -55,7 +55,7 @@
 #ifdef __USE_RT_SIGNAL
 
 #define SIGRTMIN        32
-#define SIGRTMAX        63
+#define SIGRTMAX        64
 
 typedef struct
 {
