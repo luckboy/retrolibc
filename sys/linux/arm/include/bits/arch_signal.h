@@ -57,6 +57,8 @@
 #define SIGRTMIN        32
 #define SIGRTMAX        64
 
+#define _NSIG           65
+
 typedef struct
 {
   unsigned long __bits[64 / __LONG_BIT];
@@ -75,6 +77,8 @@ struct sigaction
 };
 
 #else
+
+#define _NSIG           32
 
 typedef struct
 {
@@ -97,6 +101,9 @@ struct sigaction
 
 #define sa_handler      __sa_union.__sa_handler
 #define sa_sigaction    __sa_union.__sa_sigaction
+
+#define MINSIGSTKSZ     2048
+#define SIGSTKSZ        8192
 
 #ifndef _SIZE_T
 #define _SIZE_T
