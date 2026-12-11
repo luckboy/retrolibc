@@ -148,4 +148,4 @@ const char *sys_errlist[] = {
   [134] = NULL
 };
 
-int sys_nerr = sizeof(sys_errlist) / sizeof(char *) - 1;
+int sys_nerr = sizeof(sys_errlist) / sizeof(const char *) - 1;
