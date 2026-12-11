@@ -14,9 +14,26 @@
 #define PRIO_PGRP       1
 #define PRIO_USER       2
 
+#if __LONG_BIT != 64 && defined(__USE_FILE64)
+#define RLIM_INFINITY   (~0ULL)
+#else
 #define RLIM_INFINITY   (~0UL)
+#endif
+
 #define RLIM_SAVED_MAX  RLIM_INFINITY
 #define RLIM_SAVED_CUR  RLIM_INFINITY
+
+#if __LONG_BIT != 64 && defined(__USE_FILE64)
+
+typedef unsigned long long rlim_t;
+
+struct rlimit
+{
+  unsigned long long rlim_cur;
+  unsigned long long rlim_max;
+};
+
+#else
 
 typedef unsigned long rlim_t;
 
@@ -25,6 +42,20 @@ struct rlimit
   unsigned long rlim_cur;
   unsigned long rlim_max;
 };
+
+#endif
+
+#if __LONG_BIT == 64 || defined(__USE_FILE64)
+
+#define OLD_RLIM_INFINITY (~0UL)
+
+struct old_rlimit
+{
+  unsigned long rlim_cur;
+  unsigned long rlim_max;
+};
+
+#endif
 
 #define RUSAGE_SELF     0
 #define RUSAGE_CHILDREN (-1)
