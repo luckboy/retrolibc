@@ -50,7 +50,9 @@ struct ipc_perm
   __gid32_t cgid;
   __mode_t mode;
 #if __LINUX_VERSION_CODE >= __KERNEL_VERSION(2, 6, 31)
-  unsigned char __pad1[4 - sizeof(__mode_t)];
+#ifndef __x86_64__
+  unsigned short __pad1;
+#endif
 #else
   unsigned short __pad1;
 #endif
