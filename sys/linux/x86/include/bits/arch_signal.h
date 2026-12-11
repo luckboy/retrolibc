@@ -110,4 +110,10 @@ typedef struct
   size_t ss_size;
 } stack_t;
 
+#ifdef __x86_64__
+#define __ADDR_BND_PKEY_PAD 8
+#else
+#define __ADDR_BND_PKEY_PAD 4
+#endif
+
 #endif

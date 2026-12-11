@@ -103,8 +103,6 @@ union sigval
   void *sival_ptr;
 };
 
-#define __ADDR_BND_PKEY_PAD (__alignof__(void *) < sizeof(short) ? sizeof(short) : __alignof__(void *))
-
 typedef struct
 {
   int si_signo;
