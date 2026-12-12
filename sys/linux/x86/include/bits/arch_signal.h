@@ -49,7 +49,6 @@
 #define SIGSYS          31
 #define	SIGUNUSED       31
 
-#define SIGCLD          SIGCHLD
 #define SIGPOLL         SIGIO
 
 #if defined(__x86_64__) || defined(__USE_RT_SIGNAL)

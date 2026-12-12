@@ -44,9 +44,6 @@
 #define SA_RESETHAND    0x80000000
 #endif
 
-#define SA_NOMASK       SA_NODEFER
-#define SA_ONESHOT      SA_RESETHAND
-
 typedef void (*__sighandler_t)(int);
 
 #endif
