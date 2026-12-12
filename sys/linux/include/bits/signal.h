@@ -118,7 +118,11 @@ typedef struct
     struct
     {
       __pid_t __si_pid;
+#if __LINUX_VERSION_CODE >= __KERNEL_VERSION(2, 4, 0)
       __uid32_t __si_uid;
+#else
+      __old_uid_t __si_uid;
+#endif
     } __kill;
     struct
     {
@@ -130,13 +134,21 @@ typedef struct
     struct
     {
       __pid_t __si_pid;
+#if __LINUX_VERSION_CODE >= __KERNEL_VERSION(2, 4, 0)
       __uid32_t __si_uid;
+#else
+      __old_uid_t __si_uid;
+#endif
       sigval_t __si_sigval;
     } __rt;
     struct
     {
        __pid_t __si_pid;
+#if __LINUX_VERSION_CODE >= __KERNEL_VERSION(2, 4, 0)
        __uid32_t __si_uid;
+#else
+      __old_uid_t __si_uid;
+#endif
        int __si_status;
        __clock_t __si_utime;
        __clock_t __si_stime;
