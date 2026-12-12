@@ -13,7 +13,9 @@
 #ifndef TEST
 #include <bits/config.h>
 #include <sys/mman.h>
+#include <sys/resource.h>
 #include <sys/stat.h>
+#include <sys/wait.h>
 #include <fcntl.h>
 #include <unistd.h>
 #include "priv_nosys.h"
@@ -150,6 +152,79 @@ int munmap(void *addr, size_t len)
 }
 #endif
 
+/* sys/resource.h */
+
+#ifdef L_getpriority
+int getpriority(int which, id_t who)
+{
+  long r;
+  SYSCALL2(SYS_getpriority, r, errno, which, who);
+  return (int) r;
+}
+#endif
+
+#ifdef L_getrlimit
+int getrlimit(int resource, struct rlimit *rlim)
+{
+  long r;
+#if __LONG_BIT == 64 || defined(__USE_FILE64)
+  int saved_errno = errno;
+  SYSCALL4(SYS_prlimit64, r, errno, 0, resource, NULL, rlim);
+  if(errno == ENOSYS) {
+    struct old_rlimit old_rlim;
+    errno = saved_errno;
+    SYSCALL2(SYS_getrlimit, r, errno, resource, &old_rlim);
+    if(r != -1) {
+      rlim->rlim_cur = (old_rlim.rlim_cur == OLD_RLIM_INFINITY ? RLIM_INFINITY : old_rlim.rlim_cur);
+      rlim->rlim_max = (old_rlim.rlim_max == OLD_RLIM_INFINITY ? RLIM_INFINITY : old_rlim.rlim_max);
+    }
+  }
+#else
+  SYSCALL2(SYS_getrlimit, r, errno, resource, rlim);
+#endif
+  return (int) r;
+}
+#endif
+
+#ifdef L_getpriority
+int getrusage(int who, struct rusage *usage)
+{
+  long r;
+  SYSCALL2(SYS_getrusage, r, errno, who, usage);
+  return (int) r;
+}
+#endif
+
+#ifdef L_setpriority
+int setpriority(int which, id_t who, int nice)
+{
+  long r;
+  SYSCALL3(SYS_setpriority, r, errno, which, who, nice);
+  return (int) r;
+}
+#endif
+
+#ifdef L_setrlimit
+int setrlimit(int resource, const struct rlimit *rlim)
+{
+  long r;
+#if __LONG_BIT == 64 || defined(__USE_FILE64)
+  int saved_errno = errno;
+  SYSCALL4(SYS_prlimit64, r, errno, 0, resource, rlim, NULL);
+  if(errno == ENOSYS) {
+    struct old_rlimit old_rlim;
+    errno = saved_errno;
+    old_rlim.rlim_cur = (rlim->rlim_cur > OLD_RLIM_INFINITY ? OLD_RLIM_INFINITY : rlim->rlim_cur);
+    old_rlim.rlim_max = (rlim->rlim_max > OLD_RLIM_INFINITY ? OLD_RLIM_INFINITY : rlim->rlim_max);
+    SYSCALL2(SYS_setrlimit, r, errno, resource, &old_rlim);
+  }
+#else
+  SYSCALL2(SYS_setrlimit, r, errno, resource, rlim);
+#endif
+  return (int) r;
+}
+#endif
+
 /* sys/stat.h */
 
 #ifdef L_chmod
@@ -238,6 +313,31 @@ mode_t umask(mode_t cmask)
   long r;
   SYSCALL1_NO_ERRNO(SYS_umask, r, cmask);
   return (mode_t) r;
+}
+#endif
+
+/* sys/wait.h */
+
+#ifdef L_wait
+pid_t wait(int *wstatus)
+{ return waitpid(-1, wstatus, 0); }
+#endif
+
+#ifdef L_wait3
+pid_t wait3(int *wstatus, int options, struct rusage *usage)
+{
+  long r;
+  SYSCALL4(SYS_wait4, r, errno, -1, wstatus, options, usage);
+  return (pid_t) r;
+}
+#endif
+
+#ifdef L_waitpid
+pid_t waitpid(pid_t pid, int *wstatus, int options)
+{
+  long r;
+  SYSCALL4(SYS_wait4, r, errno, pid, wstatus, options, NULL);
+  return r;
 }
 #endif
 

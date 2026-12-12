@@ -150,6 +150,13 @@ SYSCALL_SYS_MMAN_OBJS = \
 	$(BUILD_DIR)/syscall_munlock.o \
 	$(BUILD_DIR)/syscall_munmap.o
 
+SYSCALL_SYS_RESOURCE_OBJS = \
+	$(BUILD_DIR)/syscall_getpriority.o \
+	$(BUILD_DIR)/syscall_getrlimit.o \
+	$(BUILD_DIR)/syscall_getrusage.o \
+	$(BUILD_DIR)/syscall_setpriority.o \
+	$(BUILD_DIR)/syscall_setrlimit.o
+	
 SYSCALL_SYS_STAT_OBJS = \
 	$(BUILD_DIR)/syscall_chmod.o \
 	$(BUILD_DIR)/syscall_fchmod.o \
@@ -161,6 +168,11 @@ SYSCALL_SYS_STAT_OBJS = \
 	$(BUILD_DIR)/syscall_stat.o \
 	$(BUILD_DIR)/syscall_umask.o
 
+SYSCALL_SYS_WAIT_OBJS = \
+	$(BUILD_DIR)/syscall_wait.o \
+	$(BUILD_DIR)/syscall_wait3.o \
+	$(BUILD_DIR)/syscall_waitpid.o
+	
 SYSCALL_FCNTL_OBJS = \
 	$(BUILD_DIR)/syscall_creat.o \
 	$(BUILD_DIR)/syscall_fcntl.o \
@@ -221,7 +233,9 @@ SYSCALL_UNISTD_OBJS = \
 
 SYSCALL_OBJS = \
 	$(SYSCALL_SYS_MMAN_OBJS) \
+	$(SYSCALL_SYS_RESOURCE_OBJS) \
 	$(SYSCALL_SYS_STAT_OBJS) \
+	$(SYSCALL_SYS_WAIT_OBJS) \
 	$(SYSCALL_FCNTL_OBJS) \
 	$(SYSCALL_UNISTD_OBJS)
 
