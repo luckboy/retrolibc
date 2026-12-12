@@ -13,9 +13,6 @@
 
 #define SIGCLD          SIGCHLD
 
-#define SA_NOMASK       SA_NODEFER
-#define SA_ONESHOT      SA_RESETHAND
-
 #ifndef _PID_T
 #define _PID_T
 typedef __pid_t pid_t;
