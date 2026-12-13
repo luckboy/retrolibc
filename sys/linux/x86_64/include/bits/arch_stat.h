@@ -23,19 +23,19 @@ struct stat
   long st_size;
   long st_blksize;
   long st_blocks;
-  long st_atime;
+  unsigned long st_atime;
 #if __LINUX_VERSION_CODE >= __KERNEL_VERSION(2, 6, 0)
   unsigned long st_atimensec;
 #else
   unsigned long __reserved0;
 #endif
-  long st_mtime;
+  unsigned long st_mtime;
 #if __LINUX_VERSION_CODE >= __KERNEL_VERSION(2, 6, 0)
   unsigned long st_mtimensec;
 #else
   unsigned long __reserved1;
 #endif
-  long st_ctime;
+  unsigned long st_ctime;
 #if __LINUX_VERSION_CODE >= __KERNEL_VERSION(2, 6, 0)
   unsigned long st_ctimensec;
 #else

@@ -41,19 +41,19 @@ struct retrolibc_stat
   long st_blocks;
   unsigned long __pad4;
 #endif
-  long st_atime1;
+  unsigned long st_atime1;
 #if RETROLIBC_LINUX_VERSION_CODE >= RETROLIBC_KERNEL_VERSION(2, 6, 0)
   unsigned long st_atimensec;
 #else
   unsigned long __pad5;
 #endif
-  long st_mtime1;
+  unsigned long st_mtime1;
 #if RETROLIBC_LINUX_VERSION_CODE >= RETROLIBC_KERNEL_VERSION(2, 6, 0)
   unsigned long st_mtimensec;
 #else
   unsigned long __pad6;
 #endif
-  long st_ctime1;
+  unsigned long st_ctime1;
 #if RETROLIBC_LINUX_VERSION_CODE >= RETROLIBC_KERNEL_VERSION(2, 6, 0)
   unsigned long st_ctimensec;
 #else
@@ -86,19 +86,19 @@ struct retrolibc_stat
   long st_size;
   long st_blksize;
   long st_blocks;
-  long st_atime1;
+  unsigned long st_atime1;
 #if RETROLIBC_LINUX_VERSION_CODE >= RETROLIBC_KERNEL_VERSION(2, 6, 0)
   unsigned long st_atimensec;
 #else
   unsigned long __unused1;
 #endif
-  long st_mtime1;
+  unsigned long st_mtime1;
 #if RETROLIBC_LINUX_VERSION_CODE >= RETROLIBC_KERNEL_VERSION(2, 6, 0)
   unsigned long st_mtimensec;
 #else
   unsigned long __unused2;
 #endif
-  long st_ctime1;
+  unsigned long st_ctime1;
 #if RETROLIBC_LINUX_VERSION_CODE >= RETROLIBC_KERNEL_VERSION(2, 6, 0)
   unsigned long st_ctimensec;
 #else
