@@ -12,6 +12,7 @@
 
 typedef long __blksize_t;
 typedef long __clock_t;
+typedef int __clockid_t;
 typedef int __key_t;
 typedef int __pid_t;
 typedef long __suseconds_t;

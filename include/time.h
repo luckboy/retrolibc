@@ -8,8 +8,15 @@
 #ifndef _TIME_H
 #define _TIME_H
 
+#include <bits/clockid.h>
+#include <bits/timespec.h>
 #include <bits/types.h>
 #include <stddef.h>
+
+#ifndef _CLOCKID_T
+#define _CLOCKID_T
+typedef __clockid_t clockid_t;
+#endif
 
 #ifndef _TIME_T
 #define _TIME_T
@@ -55,6 +62,11 @@ time_t mktime(struct tm *tm);
 size_t strftime(char *s, size_t maxsize, const char *format, const struct tm *tm);
 char *strptime(const char *buf, const char *format, struct tm *tm);
 void tzset(void);
+
+int clock_getres(clockid_t clock_id, struct timespec *res);
+int clock_gettime(clockid_t clock_id, struct timespec *ts);
+int clock_settime(clockid_t clock_id, const struct timespec *ts);
+int nanosleep(const struct timespec *rqts, struct timespec *rmts);
 
 #ifdef __cplusplus
 }

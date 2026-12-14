@@ -26,6 +26,11 @@ typedef __blksize_t blksize_t;
 typedef __clock_t clock_t;
 #endif
 
+#ifndef _CLOCKID_T
+#define _CLOCKID_T
+typedef __clockid_t clockid_t;
+#endif
+
 #ifndef _DEV_T
 #define _DEV_T
 typedef __dev_t dev_t;
