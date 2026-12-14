@@ -357,14 +357,15 @@ int gettimeofday(struct timeval *tv, void *tz)
 #ifdef L_select
 int select(int nfds, fd_set *rfds, fd_set *wfds, fd_set *efds, struct timeval *timeout)
 {
+  long r;
+#if LONG_BIT != 64 && defined(__USE_TIME64)
   struct __old_timeval ok_timeout;
   struct __old_timeval *ok_p = NULL;
-  long r;
-#if __LINUX_VERSION_CODE >= __KERNEL_VERSION(2, 0, 0) && !defined(SYS_select)
+#if (__LINUX_VERSION_CODE >= __KERNEL_VERSION(2, 0, 0) && defined(SYS__newselect)) || !defined(SYS_select)
   if(timeout != NULL) {
     ok_timeout.tv_sec = (__old_time_t) (timeout->tv_sec);
     ok_timeout.tv_usec = (long) (timeout->tv_usec);
-    ok_p = &k_timeout;
+    ok_p = &ok_timeout;
   }
   SYSCALL5(SYS__newselect, r, errno, nfds, rfds, wfds, efds, ok_p);
 #else
@@ -388,6 +389,27 @@ int select(int nfds, fd_set *rfds, fd_set *wfds, fd_set *efds, struct timeval *t
     ok_p = &ok_timeout;
   }
   SYSCALL5(SYS_select, r, errno, nfds, rfds, wfds, efds, ok_p);
+#endif
+#endif
+  if(timeout != NULL) {
+    timeout->tv_sec = ok_timeout.tv_sec;
+    timeout->tv_usec = ok_timeout.tv_usec;
+  }
+#else
+#if (__LINUX_VERSION_CODE >= __KERNEL_VERSION(2, 0, 0) && defined(SYS__newselect)) || !defined(SYS_select)
+  SYSCALL5(SYS__newselect, r, errno, nfds, rfds, wfds, efds, timeout);
+#else
+#if defined(__i386__) || defined(__arm__)
+  long args[5];
+  args[0] = (long) nfds;
+  args[1] = (long) rfds;
+  args[2] = (long) wfds;
+  args[3] = (long) efds;
+  args[4] = (long) timeout;
+  SYSCALL1(SYS_select, r, errno, args);
+#else
+  SYSCALL5(SYS_select, r, errno, nfds, rfds, wfds, efds, timeout);
+#endif
 #endif
 #endif
   return (int) r;
