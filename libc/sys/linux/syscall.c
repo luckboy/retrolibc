@@ -568,6 +568,7 @@ int clock_settime(clockid_t clock_id, const struct timespec *ts)
 int nanosleep(const struct timespec *rqts, struct timespec *rmts)
 {
   long r;
+#if LONG_BIT != 64 && defined(__USE_TIME64)
   struct __old_timespec ok_rqts;
   struct __old_timespec ok_rmts;
   struct __old_timespec *ok_p = NULL;
@@ -579,6 +580,9 @@ int nanosleep(const struct timespec *rqts, struct timespec *rmts)
     rmts->tv_sec = ok_rmts.tv_sec;
     rmts->tv_nsec = ok_rmts.tv_nsec;
   }
+#else
+  SYSCALL2(SYS_nanosleep, r, errno, rqts, rmts);
+#endif
   return (int) r;
 }
 #endif
