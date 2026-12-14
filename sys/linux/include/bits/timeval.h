@@ -30,7 +30,7 @@ struct timeval
 
 #endif
 
-struct old_timeval
+struct __old_timeval
 {
   __old_time_t tv_sec;
   __suseconds_t tv_usec;

@@ -171,12 +171,12 @@ int getrlimit(int resource, struct rlimit *rlim)
   int saved_errno = errno;
   SYSCALL4(SYS_prlimit64, r, errno, 0, resource, NULL, rlim);
   if(errno == ENOSYS) {
-    struct old_rlimit old_rlim;
+    struct __old_rlimit old_rlim;
     errno = saved_errno;
     SYSCALL2(SYS_getrlimit, r, errno, resource, &old_rlim);
     if(r != -1) {
-      rlim->rlim_cur = (old_rlim.rlim_cur == OLD_RLIM_INFINITY ? RLIM_INFINITY : old_rlim.rlim_cur);
-      rlim->rlim_max = (old_rlim.rlim_max == OLD_RLIM_INFINITY ? RLIM_INFINITY : old_rlim.rlim_max);
+      rlim->rlim_cur = (old_rlim.rlim_cur == __OLD_RLIM_INFINITY ? RLIM_INFINITY : old_rlim.rlim_cur);
+      rlim->rlim_max = (old_rlim.rlim_max == __OLD_RLIM_INFINITY ? RLIM_INFINITY : old_rlim.rlim_max);
     }
   }
 #else
@@ -212,10 +212,10 @@ int setrlimit(int resource, const struct rlimit *rlim)
   int saved_errno = errno;
   SYSCALL4(SYS_prlimit64, r, errno, 0, resource, rlim, NULL);
   if(errno == ENOSYS) {
-    struct old_rlimit old_rlim;
+    struct __old_rlimit old_rlim;
     errno = saved_errno;
-    old_rlim.rlim_cur = (rlim->rlim_cur > OLD_RLIM_INFINITY ? OLD_RLIM_INFINITY : rlim->rlim_cur);
-    old_rlim.rlim_max = (rlim->rlim_max > OLD_RLIM_INFINITY ? OLD_RLIM_INFINITY : rlim->rlim_max);
+    old_rlim.rlim_cur = (rlim->rlim_cur > __OLD_RLIM_INFINITY ? __OLD_RLIM_INFINITY : rlim->rlim_cur);
+    old_rlim.rlim_max = (rlim->rlim_max > __OLD_RLIM_INFINITY ? __OLD_RLIM_INFINITY : rlim->rlim_max);
     SYSCALL2(SYS_setrlimit, r, errno, resource, &old_rlim);
   }
 #else

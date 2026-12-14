@@ -47,9 +47,9 @@ struct rlimit
 
 #if __LONG_BIT == 64 || defined(__USE_FILE64)
 
-#define OLD_RLIM_INFINITY (~0UL)
+#define __OLD_RLIM_INFINITY (~0UL)
 
-struct old_rlimit
+struct __old_rlimit
 {
   unsigned long rlim_cur;
   unsigned long rlim_max;
