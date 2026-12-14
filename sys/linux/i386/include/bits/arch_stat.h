@@ -12,6 +12,10 @@
 
 #ifdef __USE_FILE64
 
+#ifdef __USE_TIME64
+#include <bits/gen_stat.h>
+#else
+
 struct stat
 {
 #if __LINUX_VERSION_CODE >= __KERNEL_VERSION(2, 6, 0)
@@ -61,6 +65,8 @@ struct stat
 #endif
   unsigned long long st_ino;
 };
+
+#endif
 
 #else
 

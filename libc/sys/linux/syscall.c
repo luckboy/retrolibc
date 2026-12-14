@@ -35,6 +35,8 @@
 #undef __USE_FILE64
 #undef __USE_FS64
 #undef __USE_IPC64
+#undef __USE_RT_SIGNAL
+#undef __USE_TIME64
 #ifdef RETROLIBC_USE_FILE64
 #define __USE_FILE64 1
 #endif
@@ -44,10 +46,33 @@
 #ifdef RETROLIBC_USE_IPC64
 #define __USE_IPC64 1
 #endif
+#ifdef RETROLIBC_USE_RT_SIGNAL
+#define __USE_RT_SIGNAL 1
+#endif
+#ifdef RETROLIBC_USE_TIME64
+#define __USE_TIME64 1
+#endif
 #endif
 
 #ifndef AT_FDCWD
 #define AT_FDCWD        (-100)
+#endif
+
+#ifndef AT_SYMLINK_NOFOLLOW
+#define AT_SYMLINK_NOFOLLOW 0x100
+#endif
+
+#ifndef AT_EMPTY_PATH
+#define AT_EMPTY_PATH   0x1000
+#endif
+
+#ifdef TEST
+#undef st_atime
+#undef st_mtime
+#undef st_ctime
+#define st_atime st_atime1
+#define st_mtime st_mtime1
+#define st_ctime st_ctime1
 #endif
 
 /* sys/mman.h */
@@ -252,29 +277,58 @@ int fchmod(int fd, mode_t mode)
 #endif
 
 #ifdef L_fstat
+
+#if LONG_BIT != 64 && defined(__USE_FILE64)
+#ifdef __USE_TIME64
+void __statx_to_stat(struct statx *stx_buf, struct stat *buf);
+#endif
+#endif
+
 int fstat(int fd, struct stat *buf)
 {
   long r;
 #if LONG_BIT != 64 && defined(__USE_FILE64)
+#ifdef __USE_TIME64
+  struct statx stx_buf;
+  const char *path = "";
+  SYSCALL5(SYS_statx, r, errno, fd, path, AT_EMPTY_PATH, STATX_BASIC_STATS, &stx_buf);
+  if(r != -1) __statx_to_stat(&stx_buf, buf);
+#else
   SYSCALL2(SYS_fstat64, r, errno, fd, buf);
+#endif
 #else
   SYSCALL2(SYS_fstat, r, errno, fd, buf);
 #endif
   return (int) r;
 }
+
 #endif
 
 #ifdef L_lstat
+
+#if LONG_BIT != 64 && defined(__USE_FILE64)
+#ifdef __USE_TIME64
+void __statx_to_stat(struct statx *stx_buf, struct stat *buf);
+#endif
+#endif
+
 int lstat(const char *path, struct stat *buf)
 {
   long r;
 #if LONG_BIT != 64 && defined(__USE_FILE64)
+#ifdef __USE_TIME64
+  struct statx stx_buf;
+  SYSCALL5(SYS_statx, r, errno, AT_FDCWD, path, AT_SYMLINK_NOFOLLOW, STATX_BASIC_STATS, &stx_buf);
+  if(r != -1) __statx_to_stat(&stx_buf, buf);
+#else
   SYSCALL2(SYS_lstat64, r, errno, path, buf);
+#endif
 #else
   SYSCALL2(SYS_lstat, r, errno, path, buf);
 #endif
   return (int) r;
 }
+
 #endif
 
 #ifdef L_mkdir
@@ -301,16 +355,54 @@ int mknod(const char *path, mode_t mode, dev_t dev)
 #endif
 
 #ifdef L_stat
+
+#if LONG_BIT != 64 && defined(__USE_FILE64)
+#ifdef __USE_TIME64
+void __statx_to_stat(struct statx *stx_buf, struct stat *buf)
+{
+  buf->st_dev = (stx_buf->stx_dev_major & 0xfffff000ULL) << 32;
+  buf->st_dev |= (stx_buf->stx_dev_major & 0x00000fffULL) << 8;
+  buf->st_dev |= (stx_buf->stx_dev_minor & 0xffffff00ULL) << 12;
+  buf->st_dev |= (stx_buf->stx_dev_minor & 0x000000ffULL);
+  buf->st_ino = stx_buf->stx_ino;
+  buf->st_nlink = stx_buf->stx_nlink;
+  buf->st_mode = stx_buf->stx_mode;
+  buf->st_uid = stx_buf->stx_uid;
+  buf->st_gid = stx_buf->stx_gid;
+  buf->st_rdev = (stx_buf->stx_rdev_major & 0xfffff000ULL) << 32;
+  buf->st_rdev |= (stx_buf->stx_rdev_major & 0x00000fffULL) << 8;
+  buf->st_rdev |= (stx_buf->stx_rdev_minor & 0xffffff00ULL) << 12;
+  buf->st_rdev |= (stx_buf->stx_rdev_minor & 0x000000ffULL);
+  buf->st_size = stx_buf->stx_size;
+  buf->st_blksize = stx_buf->stx_blksize;
+  buf->st_blocks = stx_buf->stx_blocks;
+  buf->st_atime = stx_buf->stx_atime.tv_sec;
+  buf->st_atimensec = stx_buf->stx_atime.tv_nsec;
+  buf->st_mtime = stx_buf->stx_mtime.tv_sec;
+  buf->st_mtimensec = stx_buf->stx_mtime.tv_nsec;
+  buf->st_ctime = stx_buf->stx_ctime.tv_sec;
+  buf->st_ctimensec = stx_buf->stx_ctime.tv_nsec;
+}
+#endif
+#endif
+
 int stat(const char *path, struct stat *buf)
 {
   long r;
 #if LONG_BIT != 64 && defined(__USE_FILE64)
+#ifdef __USE_TIME64
+  struct statx stx_buf;
+  SYSCALL5(SYS_statx, r, errno, AT_FDCWD, path, 0, STATX_BASIC_STATS, &stx_buf);
+  if(r != -1) __statx_to_stat(&stx_buf, buf);
+#else
   SYSCALL2(SYS_stat64, r, errno, path, buf);
+#endif
 #else
   SYSCALL2(SYS_stat, r, errno, path, buf);
 #endif
   return (int) r;
 }
+
 #endif
 
 #ifdef L_umask

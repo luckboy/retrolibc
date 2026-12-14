@@ -91,6 +91,9 @@ retrolibc_mode_t retrolibc_umask(retrolibc_mode_t cmask);
 #define mknod retrolibc_mknod
 #define stat retrolibc_stat
 #define umask retrolibc_umask
+#define statx retrolibc_statx
+#define statx_timestamp retrolibc_statx_timestamp
+#define __statx_to_stat retrolibc___statx_to_stat
 #endif
 
 /* fcntl.h */

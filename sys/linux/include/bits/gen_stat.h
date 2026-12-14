@@ -1,0 +1,35 @@
+/*
+ * Copyright (c) 2026 Łukasz Szpakowski
+ *
+ * This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at https://mozilla.org/MPL/2.0/.
+ */
+#ifndef _BITS_GEN_STAT_H
+#define _BITS_GEN_STAT_H
+
+struct stat
+{
+  unsigned long long st_dev;
+  unsigned long long st_ino;
+  unsigned st_nlink;
+  unsigned st_mode;
+  unsigned st_uid;
+  unsigned st_gid;
+  unsigned long long st_rdev;
+  long long st_size;
+  int st_blksize;
+  unsigned __pad0;
+  long long st_blocks;
+  unsigned long long st_atime;
+  unsigned st_atimensec;
+  unsigned __pad1;
+  unsigned long long st_mtime;
+  unsigned st_mtimensec;
+  unsigned __pad2;
+  unsigned long long st_ctime;
+  unsigned st_ctimensec;
+  unsigned __pad3;
+};
+
+#endif
