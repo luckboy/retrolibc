@@ -512,7 +512,7 @@ int clock_getres(clockid_t clock_id, struct timespec *res)
 }
 #endif
 
-#ifdef L_clock_gettime64
+#ifdef L_clock_gettime
 int clock_gettime(clockid_t clock_id, struct timespec *ts)
 {
   long r;
