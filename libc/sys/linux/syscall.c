@@ -400,20 +400,28 @@ int utimes(const char *path, const struct timeval times[2])
   long r;
 #if LONG_BIT != 64 && defined(__USE_TIME64)
   struct timespec k_times[2];
+  struct timespec *k_p = NULL;
   int saved_errno = errno;
-  k_times[0].tv_sec = times[0].tv_sec;
-  k_times[0].tv_nsec = times[0].tv_usec * 1000;
-  k_times[1].tv_sec = times[1].tv_sec;
-  k_times[1].tv_nsec = times[1].tv_usec * 1000;
-  SYSCALL4(SYS_utimensat_time64, r, errno, AT_FDCWD, path, k_times, 0);
+  if(times != NULL) {
+    k_times[0].tv_sec = times[0].tv_sec;
+    k_times[0].tv_nsec = times[0].tv_usec * 1000;
+    k_times[1].tv_sec = times[1].tv_sec;
+    k_times[1].tv_nsec = times[1].tv_usec * 1000;
+    k_p = k_times;
+  }
+  SYSCALL4(SYS_utimensat_time64, r, errno, AT_FDCWD, path, k_p, 0);
   if(r == -1 && errno == ENOSYS) {
     struct __old_timeval ok_times[2];
+    struct __old_timeval *ok_p = NULL;
     errno = saved_errno;
-    ok_times[0].tv_sec = times[0].tv_sec;
-    ok_times[0].tv_usec = times[0].tv_usec;
-    ok_times[1].tv_sec = times[1].tv_sec;
-    ok_times[1].tv_usec = times[1].tv_usec;
-    SYSCALL2(SYS_utimes, r, errno, path, ok_times);
+    if(times != NULL) {
+      ok_times[0].tv_sec = times[0].tv_sec;
+      ok_times[0].tv_usec = times[0].tv_usec;
+      ok_times[1].tv_sec = times[1].tv_sec;
+      ok_times[1].tv_usec = times[1].tv_usec;
+      ok_p = ok_times;
+    }
+    SYSCALL2(SYS_utimes, r, errno, path, ok_p);
   }
 #else
   SYSCALL2(SYS_utimes, r, errno, path, times);
