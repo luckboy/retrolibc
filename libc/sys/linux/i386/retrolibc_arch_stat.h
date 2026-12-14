@@ -81,7 +81,7 @@ struct retrolibc_stat
   unsigned long st_rdev;
 #else
   unsigned short st_rdev;
-  unsigned short __pad1;
+  unsigned short __pad2;
 #endif
   long st_size;
   long st_blksize;

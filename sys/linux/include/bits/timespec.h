@@ -5,8 +5,8 @@
  * License, v. 2.0. If a copy of the MPL was not distributed with this
  * file, You can obtain one at https://mozilla.org/MPL/2.0/.
  */
-#ifndef _BITS_TIMEVAL_H
-#define _BITS_TIMEVAL_H
+#ifndef _BITS_TIMESPEC_H
+#define _BITS_TIMESPEC_H
 
 #include <bits/config.h>
 #include <bits/long_bit.h>

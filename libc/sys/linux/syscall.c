@@ -15,8 +15,10 @@
 #include <sys/mman.h>
 #include <sys/resource.h>
 #include <sys/stat.h>
+#include <sys/time.h>
 #include <sys/wait.h>
 #include <fcntl.h>
+#include <time.h>
 #include <unistd.h>
 #include "priv_nosys.h"
 #else
@@ -42,6 +44,10 @@
 #ifdef RETROLIBC_USE_IPC64
 #define __USE_IPC64 1
 #endif
+#endif
+
+#ifndef AT_FDCWD
+#define AT_FDCWD        (-100)
 #endif
 
 /* sys/mman.h */
@@ -170,13 +176,13 @@ int getrlimit(int resource, struct rlimit *rlim)
 #if __LONG_BIT == 64 || defined(__USE_FILE64)
   int saved_errno = errno;
   SYSCALL4(SYS_prlimit64, r, errno, 0, resource, NULL, rlim);
-  if(errno == ENOSYS) {
-    struct __old_rlimit old_rlim;
+  if(r == -1 && errno == ENOSYS) {
+    struct __old_rlimit ok_rlim;
     errno = saved_errno;
-    SYSCALL2(SYS_getrlimit, r, errno, resource, &old_rlim);
+    SYSCALL2(SYS_getrlimit, r, errno, resource, &ok_rlim);
     if(r != -1) {
-      rlim->rlim_cur = (old_rlim.rlim_cur == __OLD_RLIM_INFINITY ? RLIM_INFINITY : old_rlim.rlim_cur);
-      rlim->rlim_max = (old_rlim.rlim_max == __OLD_RLIM_INFINITY ? RLIM_INFINITY : old_rlim.rlim_max);
+      rlim->rlim_cur = (ok_rlim.rlim_cur == __OLD_RLIM_INFINITY ? RLIM_INFINITY : ok_rlim.rlim_cur);
+      rlim->rlim_max = (ok_rlim.rlim_max == __OLD_RLIM_INFINITY ? RLIM_INFINITY : ok_rlim.rlim_max);
     }
   }
 #else
@@ -211,12 +217,12 @@ int setrlimit(int resource, const struct rlimit *rlim)
 #if __LONG_BIT == 64 || defined(__USE_FILE64)
   int saved_errno = errno;
   SYSCALL4(SYS_prlimit64, r, errno, 0, resource, rlim, NULL);
-  if(errno == ENOSYS) {
-    struct __old_rlimit old_rlim;
+  if(r == -1 && errno == ENOSYS) {
+    struct __old_rlimit ok_rlim;
     errno = saved_errno;
-    old_rlim.rlim_cur = (rlim->rlim_cur > __OLD_RLIM_INFINITY ? __OLD_RLIM_INFINITY : rlim->rlim_cur);
-    old_rlim.rlim_max = (rlim->rlim_max > __OLD_RLIM_INFINITY ? __OLD_RLIM_INFINITY : rlim->rlim_max);
-    SYSCALL2(SYS_setrlimit, r, errno, resource, &old_rlim);
+    ok_rlim.rlim_cur = (rlim->rlim_cur > __OLD_RLIM_INFINITY ? __OLD_RLIM_INFINITY : rlim->rlim_cur);
+    ok_rlim.rlim_max = (rlim->rlim_max > __OLD_RLIM_INFINITY ? __OLD_RLIM_INFINITY : rlim->rlim_max);
+    SYSCALL2(SYS_setrlimit, r, errno, resource, &ok_rlim);
   }
 #else
   SYSCALL2(SYS_setrlimit, r, errno, resource, rlim);
@@ -316,6 +322,106 @@ mode_t umask(mode_t cmask)
 }
 #endif
 
+/* sys/time.h */
+
+#ifdef L_getitimer
+int getitimer(int which, struct itimerval *value)
+{
+  long r;
+  SYSCALL2(SYS_getitimer, r, errno, which, value);
+  return r;
+}
+#endif
+
+#ifdef L_setitimer
+int setitimer(int which, const struct itimerval *new_value, struct itimerval *old_value)
+{
+  long r;
+  SYSCALL3(SYS_setitimer, r, errno, which, new_value, old_value);
+  return r;
+}
+#endif
+
+#ifdef L_gettimeofday
+int gettimeofday(struct timeval *tv, void *tz)
+{
+  struct timespec ts;
+  if(tv == NULL) return 0;
+  if(clock_gettime(CLOCK_REALTIME, &ts) == -1) return -1;
+  tv->tv_sec = ts.tv_sec;
+  tv->tv_usec = ts.tv_nsec / 1000;
+  return 0;
+}
+#endif
+
+#ifdef L_select
+int select(int nfds, fd_set *rfds, fd_set *wfds, fd_set *efds, struct timeval *timeout)
+{
+  struct __old_timeval ok_timeout;
+  struct __old_timeval *ok_p = NULL;
+  long r;
+#if __LINUX_VERSION_CODE >= __KERNEL_VERSION(2, 0, 0) && !defined(SYS_select)
+  if(timeout != NULL) {
+    ok_timeout.tv_sec = (__old_time_t) (timeout->tv_sec);
+    ok_timeout.tv_usec = (long) (timeout->tv_usec);
+    ok_p = &k_timeout;
+  }
+  SYSCALL5(SYS__newselect, r, errno, nfds, rfds, wfds, efds, ok_p);
+#else
+#if defined(__i386__) || defined(__arm__)
+  long args[5];
+  if(timeout != NULL) {
+    ok_timeout.tv_sec = (__old_time_t) (timeout->tv_sec);
+    ok_timeout.tv_usec = (long) (timeout->tv_usec);
+    ok_p = &ok_timeout;
+  }
+  args[0] = (long) nfds;
+  args[1] = (long) rfds;
+  args[2] = (long) wfds;
+  args[3] = (long) efds;
+  args[4] = (long) ok_p;
+  SYSCALL1(SYS_select, r, errno, args);
+#else
+  if(timeout != NULL) {
+    ok_timeout.tv_sec = (__old_time_t) (timeout->tv_sec);
+    ok_timeout.tv_usec = (long) (timeout->tv_usec);
+    ok_p = &ok_timeout;
+  }
+  SYSCALL5(SYS_select, r, errno, nfds, rfds, wfds, efds, ok_p);
+#endif
+#endif
+  return (int) r;
+}
+#endif
+
+#ifdef L_utimes
+int utimes(const char *path, const struct timeval times[2])
+{
+  long r;
+#if LONG_BIT != 64 && defined(__USE_TIME64)
+  struct timespec k_times[2];
+  int saved_errno = errno;
+  k_times[0].tv_sec = times[0].tv_sec;
+  k_times[0].tv_nsec = times[0].tv_usec * 1000;
+  k_times[1].tv_sec = times[1].tv_sec;
+  k_times[1].tv_nsec = times[1].tv_usec * 1000;
+  SYSCALL4(SYS_utimensat_time64, r, errno, AT_FDCWD, path, k_times, 0);
+  if(r == -1 && errno == ENOSYS) {
+    struct __old_timeval ok_times[2];
+    errno = saved_errno;
+    ok_times[0].tv_sec = times[0].tv_sec;
+    ok_times[0].tv_usec = times[0].tv_usec;
+    ok_times[1].tv_sec = times[1].tv_sec;
+    ok_times[1].tv_usec = times[1].tv_usec;
+    SYSCALL2(SYS_utimes, r, errno, path, ok_times);
+  }
+#else
+  SYSCALL2(SYS_utimes, r, errno, path, times);
+#endif
+  return (int) r;
+}
+#endif
+
 /* sys/wait.h */
 
 #ifdef L_wait
@@ -379,6 +485,92 @@ int open(const char *path, int oflags, ...)
   oflags |= O_LARGEFILE;
 #endif
   SYSCALL3(SYS_open, r, errno, path, oflags, mode);
+  return (int) r;
+}
+#endif
+
+/* time.h */
+
+#ifdef L_clock_getres
+int clock_getres(clockid_t clock_id, struct timespec *res)
+{
+  long r;
+#if LONG_BIT != 64 && defined(__USE_TIME64)
+  SYSCALL2(SYS_clock_getres_time64, r, errno, clock_id, res);
+#else
+  SYSCALL2(SYS_clock_getres, r, errno, clock_id, res);
+#endif
+  return (int) r;
+}
+#endif
+
+#ifdef L_clock_gettime64
+int clock_gettime(clockid_t clock_id, struct timespec *ts)
+{
+  long r;
+  int saved_errno = errno;
+#if LONG_BIT != 64 && defined(__USE_TIME64)
+  SYSCALL2(SYS_clock_gettime64, r, errno, clock_id, ts);
+#else
+  SYSCALL2(SYS_clock_gettime, r, errno, clock_id, ts);
+#endif
+  if(r == -1 && errno == ENOSYS) {
+    struct __old_timeval ok_tv;
+    errno = saved_errno;
+    if(clock_id != CLOCK_REALTIME) {
+      errno = EINVAL;
+      return -1;
+    }
+    SYSCALL2(SYS_gettimeofday, r, errno, &ok_tv, NULL);
+    if(r != -1) {
+      ts->tv_sec = ok_tv.tv_sec;
+      ts->tv_nsec = ok_tv.tv_usec * 1000;
+    }
+  }
+  return (int) r;
+}
+#endif
+
+#ifdef L_clock_settime
+int clock_settime(clockid_t clock_id, const struct timespec *ts)
+{
+  long r;
+  int saved_errno = errno;
+#if LONG_BIT != 64 && defined(__USE_TIME64)
+  SYSCALL2(SYS_clock_settime64, r, errno, clock_id, ts);
+#else
+  SYSCALL2(SYS_clock_settime, r, errno, clock_id, ts);
+#endif
+  if(r == -1 && errno == ENOSYS) {
+    struct __old_timeval ok_tv;
+    errno = saved_errno;
+    if(clock_id != CLOCK_REALTIME) {
+      errno = EINVAL;
+      return -1;
+    }
+    ok_tv.tv_sec = ts->tv_sec;
+    ok_tv.tv_usec = ts->tv_nsec / 1000;
+    SYSCALL2(SYS_settimeofday, r, errno, &ok_tv, NULL);
+  }
+  return (int) r;
+}
+#endif
+
+#ifdef L_nanosleep
+int nanosleep(const struct timespec *rqts, struct timespec *rmts)
+{
+  long r;
+  struct __old_timespec ok_rqts;
+  struct __old_timespec ok_rmts;
+  struct __old_timespec *ok_p = NULL;
+  ok_rqts.tv_sec = rqts->tv_sec;
+  ok_rqts.tv_nsec = rqts->tv_nsec;
+  if(rmts != NULL) ok_p = &ok_rmts;
+  SYSCALL2(SYS_nanosleep, r, errno, &ok_rqts, ok_p);
+  if(r != -1 && rmts != NULL) {
+    rmts->tv_sec = ok_rmts.tv_sec;
+    rmts->tv_nsec = ok_rmts.tv_nsec;
+  }
   return (int) r;
 }
 #endif

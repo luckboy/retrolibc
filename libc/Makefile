@@ -168,6 +168,13 @@ SYSCALL_SYS_STAT_OBJS = \
 	$(BUILD_DIR)/syscall_stat.o \
 	$(BUILD_DIR)/syscall_umask.o
 
+SYSCALL_SYS_TIME_OBJS = \
+	$(BUILD_DIR)/syscall_getitimer.o \
+	$(BUILD_DIR)/syscall_setitimer.o \
+	$(BUILD_DIR)/syscall_gettimeofday.o \
+	$(BUILD_DIR)/syscall_select.o \
+	$(BUILD_DIR)/syscall_utimes.o
+	
 SYSCALL_SYS_WAIT_OBJS = \
 	$(BUILD_DIR)/syscall_wait.o \
 	$(BUILD_DIR)/syscall_wait3.o \
@@ -177,6 +184,12 @@ SYSCALL_FCNTL_OBJS = \
 	$(BUILD_DIR)/syscall_creat.o \
 	$(BUILD_DIR)/syscall_fcntl.o \
 	$(BUILD_DIR)/syscall_open.o
+
+SYSCALL_TIME_OBJS = \
+	$(BUILD_DIR)/syscall_clock_getres.o \
+	$(BUILD_DIR)/syscall_clock_gettime.o \
+	$(BUILD_DIR)/syscall_clock_settime.o \
+	$(BUILD_DIR)/syscall_nanosleep.o
 
 SYSCALL_UNISTD_OBJS = \
 	$(BUILD_DIR)/syscall_exit.o \
@@ -235,8 +248,10 @@ SYSCALL_OBJS = \
 	$(SYSCALL_SYS_MMAN_OBJS) \
 	$(SYSCALL_SYS_RESOURCE_OBJS) \
 	$(SYSCALL_SYS_STAT_OBJS) \
+	$(SYSCALL_SYS_TIME_OBJS) \
 	$(SYSCALL_SYS_WAIT_OBJS) \
 	$(SYSCALL_FCNTL_OBJS) \
+	$(SYSCALL_TIME_OBJS) \
 	$(SYSCALL_UNISTD_OBJS)
 
 TIME_OBJS = \
