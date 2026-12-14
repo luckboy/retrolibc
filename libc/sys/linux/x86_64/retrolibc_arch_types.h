@@ -30,6 +30,7 @@ typedef unsigned retrolibc_old_uid_t;
 
 typedef int retrolibc_ipc_pid_t;
 
+typedef long retrolibc_time_t;
 typedef long retrolibc_time64_t;
 
 #endif

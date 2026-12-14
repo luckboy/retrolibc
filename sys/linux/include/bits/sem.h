@@ -33,8 +33,8 @@
 struct semid_ds
 {
   struct ipc_perm sem_perm;
-  __time_t sem_otime;
-  __time_t sem_ctime;
+  __old_time_t sem_otime;
+  __old_time_t sem_ctime;
   struct sem *__sem_base;
   struct sem_queue *__sem_pending;
   struct sem_queue **__sem_pending_last;

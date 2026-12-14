@@ -72,7 +72,7 @@ struct shmid_ds
 #if __LINUX_VERSION_CODE >= __KERNEL_VERSION(4, 19, 0)
   __time64_t shm_atime;
 #else
-  __time_t shm_atime;
+  __old_time_t shm_atime;
   unsigned long __unused1;
 #endif
 #endif
@@ -82,7 +82,7 @@ struct shmid_ds
 #if __LINUX_VERSION_CODE >= __KERNEL_VERSION(4, 19, 0)
   __time64_t shm_dtime;
 #else
-  __time_t shm_dtime;
+  __old_time_t shm_dtime;
   unsigned long __unused2;
 #endif
 #endif
@@ -92,7 +92,7 @@ struct shmid_ds
 #if __LINUX_VERSION_CODE >= __KERNEL_VERSION(4, 19, 0)
   __time64_t shm_ctime;
 #else
-  __time_t shm_ctime;
+  __old_time_t shm_ctime;
   unsigned long __unused3;
 #endif
 #endif
@@ -109,9 +109,9 @@ struct shmid_ds
 {
   struct ipc_perm shm_perm;
   unsigned sem_segsz;
-  __time_t shm_atime;
-  __time_t shm_dtime;
-  __time_t shm_ctime;
+  __old_time_t shm_atime;
+  __old_time_t shm_dtime;
+  __old_time_t shm_ctime;
   __ipc_pid_t shm_cpid;
   __ipc_pid_t shm_lpid;
   unsigned short shm_nattch;

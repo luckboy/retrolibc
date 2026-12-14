@@ -12,8 +12,8 @@
 
 struct rusage
 {
-  struct timeval ru_utime;
-  struct timeval ru_stime;
+  struct old_timeval ru_utime;
+  struct old_timeval ru_stime;
   long ru_maxrss;
   long ru_ixrss;
   long ru_idrss;

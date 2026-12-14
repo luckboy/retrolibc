@@ -39,7 +39,7 @@ struct msqid_ds
 #if __LINUX_VERSION_CODE >= __KERNEL_VERSION(4, 19, 0)
   __time64_t msg_stime;
 #else
-  __time_t msg_stime;
+  __old_time_t msg_stime;
   unsigned long __unused1;
 #endif
 #endif
@@ -49,7 +49,7 @@ struct msqid_ds
 #if __LINUX_VERSION_CODE >= __KERNEL_VERSION(4, 19, 0)
   __time64_t msg_rtime;
 #else
-  __time_t msg_rtime;
+  __old_time_t msg_rtime;
   unsigned long __unused2;
 #endif
 #endif
@@ -59,7 +59,7 @@ struct msqid_ds
 #if __LINUX_VERSION_CODE >= __KERNEL_VERSION(4, 19, 0)
   __time64_t msg_ctime;
 #else
-  __time_t msg_ctime;
+  __old_time_t msg_ctime;
   unsigned long __unused3;
 #endif
 #endif
@@ -79,9 +79,9 @@ struct msqid_ds
   struct ipc_perm msg_perm;
   struct msg *__first_msg;
   struct msg *__last_msg;
-  __time_t msg_stime;
-  __time_t msg_rtime;
-  __time_t msg_ctime;
+  __old_time_t msg_stime;
+  __old_time_t msg_rtime;
+  __old_time_t msg_ctime;
   unsigned long msg_lcbytes;
   unsigned long msg_lqbytes;
   unsigned short msg_cbytes;

@@ -51,6 +51,12 @@ typedef unsigned short retrolibc_old_uid_t;
 
 typedef short retrolibc_ipc_pid_t;
 
+#ifdef RETROLIBC_USE_TIME64
+typedef long long retrolibc_time_t;
+#else
+typedef long retrolibc_time_t;
+#endif
+
 typedef long long retrolibc_time64_t;
 
 #endif

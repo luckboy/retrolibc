@@ -8,11 +8,31 @@
 #ifndef _BITS_TIMEVAL_H
 #define _BITS_TIMEVAL_H
 
+#include <bits/config.h>
+#include <bits/long_bit.h>
 #include <bits/types.h>
+
+#if __LONG_BIT != 64 && defined(__USE_TIME64)
 
 struct timeval
 {
   __time_t tv_sec;
+  long long tv_usec;
+};
+
+#else
+
+struct timeval
+{
+  __time_t tv_sec;
+  long tv_usec;
+};
+
+#endif
+
+struct old_timeval
+{
+  __old_time_t tv_sec;
   __suseconds_t tv_usec;
 };
 

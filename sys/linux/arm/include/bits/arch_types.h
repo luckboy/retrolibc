@@ -51,6 +51,12 @@ typedef unsigned short __old_uid_t;
 
 typedef short __ipc_pid_t;
 
+#ifdef __USE_TIME64
+typedef long long __time_t;
+#else
+typedef long __time_t;
+#endif
+
 typedef long long __time64_t;
 
 #endif
