@@ -18,6 +18,7 @@
 #include <sys/time.h>
 #include <sys/wait.h>
 #include <fcntl.h>
+#include <signal.h>
 #include <time.h>
 #include <unistd.h>
 #include "priv_nosys.h"
@@ -601,6 +602,106 @@ int open(const char *path, int oflags, ...)
   oflags |= O_LARGEFILE;
 #endif
   SYSCALL3(SYS_open, r, errno, path, oflags, mode);
+  return (int) r;
+}
+#endif
+
+/* signal.h */
+
+#ifdef L_kill
+int kill(pid_t pid, int sig)
+{
+  long r;
+  SYSCALL2(SYS_kill, r, errno, pid, sig);
+  return (int) r;
+}
+#endif
+
+#ifdef L_sigaction
+
+#if defined(__x86_64__) || defined(__USE_RT_SIGNAL)
+void __rt_restorer(void);
+#ifdef SYS_sigreturn
+void __restorer(void);
+#endif
+#else
+void __restorer(void);
+#endif
+
+int sigaction(int sig, const struct sigaction *new_act, struct sigaction *old_act)
+{
+  long r;
+  struct sigaction k_new_act;
+#if defined(__x86_64__) || defined(__USE_RT_SIGNAL)
+   if(new_act != NULL) {
+     k_new_act = *new_act;
+     k_new_act.sa_flags |= SA_RESTORER;
+#ifdef SYS_sigreturn
+     k_new_act.sa_restorer = ((k_new_act.sa_flags & SA_SIGINFO) != 0 ? &__rt_restorer : &__restorer);
+#else
+     k_new_act.sa_restorer = &__rt_restorer;
+#endif
+     new_act = &k_new_act;
+   }
+   SYSCALL4(SYS_rt_sigaction, r, errno, sig, new_act, old_act, sizeof(sigset_t));
+#else
+   if(new_act != NULL) {
+     k_new_act = *new_act;
+     k_new_act.sa_flags |= SA_RESTORER;
+     k_new_act.sa_restorer = &__restorer;
+     new_act = &k_new_act;
+   }
+   SYSCALL3(SYS_sigaction, r, errno, sig, new_act, old_act);
+#endif
+  return (int) r;
+}
+
+#endif
+
+#ifdef L_sigaltstack
+int sigaltstack(const stack_t *new_ss, stack_t *old_ss)
+{
+  long r;
+  SYSCALL2(SYS_sigaltstack, r, errno, new_ss, old_ss);
+  return (int) r;
+}
+#endif
+
+#ifdef L_sigpending
+int sigpending(sigset_t *set)
+{
+  long r;
+#if defined(__x86_64__) || defined(__USE_RT_SIGNAL)
+  SYSCALL2(SYS_rt_sigpending, r, errno, set, sizeof(sigset_t));
+#else
+  SYSCALL1(SYS_sigpending, r, errno, set);
+#endif
+  return (int) r;
+}
+#endif
+
+#ifdef L_sigprocmask
+int sigprocmask(int how, const sigset_t *new_set, sigset_t *old_set)
+{
+  long r;
+#if defined(__x86_64__) || defined(__USE_RT_SIGNAL)
+  SYSCALL4(SYS_rt_sigprocmask, r, errno, how, new_set, old_set, sizeof(sigset_t));
+#else
+  SYSCALL3(SYS_sigprocmask, r, errno, how, new_set, old_set);
+#endif
+  return (int) r;
+}
+#endif
+
+#ifdef L_sigsuspend
+int sigsuspend(const sigset_t *sigmask)
+{
+  long r;
+#if defined(__x86_64__) || defined(__USE_RT_SIGNAL)
+  SYSCALL2(SYS_rt_sigsuspend, r, errno, sigmask, sizeof(sigset_t));
+#else
+  SYSCALL1(SYS_sigsuspend, r, errno, sigmask);
+#endif
   return (int) r;
 }
 #endif

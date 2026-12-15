@@ -185,6 +185,14 @@ SYSCALL_FCNTL_OBJS = \
 	$(BUILD_DIR)/syscall_fcntl.o \
 	$(BUILD_DIR)/syscall_open.o
 
+SYSCALL_SIGNAL_OBJS = \
+	$(BUILD_DIR)/syscall_kill.o \
+	$(BUILD_DIR)/syscall_sigaction.o \
+	$(BUILD_DIR)/syscall_sigaltstack.o \
+	$(BUILD_DIR)/syscall_sigpending.o \
+	$(BUILD_DIR)/syscall_sigprocmask.o \
+	$(BUILD_DIR)/syscall_sigsuspend.o
+
 SYSCALL_TIME_OBJS = \
 	$(BUILD_DIR)/syscall_clock_getres.o \
 	$(BUILD_DIR)/syscall_clock_gettime.o \
@@ -251,6 +259,7 @@ SYSCALL_OBJS = \
 	$(SYSCALL_SYS_TIME_OBJS) \
 	$(SYSCALL_SYS_WAIT_OBJS) \
 	$(SYSCALL_FCNTL_OBJS) \
+	$(SYSCALL_SIGNAL_OBJS) \
 	$(SYSCALL_TIME_OBJS) \
 	$(SYSCALL_UNISTD_OBJS)
 
