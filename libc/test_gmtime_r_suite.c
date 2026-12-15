@@ -9,10 +9,6 @@
 #include <CUnit/Basic.h>
 #include "retrolibc.h"
 
-#ifndef LONG_BIT
-#define LONG_BIT        __WORDSIZE
-#endif
-
 static const int tab_month_days_for_no_leap[12] = {
   31, /* January */
   28, /* February */
@@ -61,12 +57,7 @@ static void test_gmtime_r_returns_year(void)
 {
   static struct retrolibc_tm tm;
   time_t t;
-  int y, max_y;
-#if LONG_BIT == 64
-  max_y = 2500;
-#else
-  max_y = 2038;
-#endif
+  int y, max_y = 2500;
   for(y = 1970, t = 0; y <= max_y; y++) {
     if(retrolibc_gmtime_r(&t, &tm) != &tm) break; 
     if(tm.tm_year + 1900 != y) break;
@@ -545,12 +536,7 @@ static void test___mktime_no_tzset_returns_seconds_for_year(void)
 {
   static struct retrolibc_tm tm;
   time_t t;
-  int y, max_y;
-#if LONG_BIT == 64
-  max_y = 2500;
-#else
-  max_y = 2038;
-#endif
+  int y, max_y = 2500;
   for(y = 1970, t = 0; y <= max_y; y++) {
     tm.tm_year = y - 1900;
     tm.tm_sec = 0;

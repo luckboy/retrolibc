@@ -8,11 +8,37 @@
 #ifndef _PRIV_GMTIME_R_H
 #define _PRIV_GMTIME_R_H
 
+#ifndef TEST
+#include <bits/config.h>
+#endif
 #include <limits.h>
 #include <time.h>
 
-#define TIME_T_MAX                      LONG_MAX
-#define TIME_T_MIN                      LONG_MIN
+#ifndef TEST
+
+#if LONG_BIT != 64 && defined(__USE_TIME64)
+#define TIME_T_MAX      LLONG_MAX
+#define TIME_T_MIN      LLONG_MIN
+#else
+#define TIME_T_MAX      LONG_MAX
+#define TIME_T_MIN      LONG_MIN
+#endif
+
+#else
+
+#ifndef LONG_BIT
+#define LONG_BIT        __WORDSIZE
+#endif
+
+#if LONG_BIT != 64
+#define TIME_T_MAX      LLONG_MAX
+#define TIME_T_MIN      LLONG_MIN
+#else
+#define TIME_T_MAX      LONG_MAX
+#define TIME_T_MIN      LONG_MIN
+#endif
+
+#endif
 
 struct tz_rule
 {
