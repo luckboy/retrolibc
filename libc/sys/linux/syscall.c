@@ -450,6 +450,10 @@ int select(int nfds, fd_set *rfds, fd_set *wfds, fd_set *efds, struct timeval *t
   struct __old_timeval *ok_p = NULL;
 #if (__LINUX_VERSION_CODE >= __KERNEL_VERSION(2, 0, 0) && defined(SYS__newselect)) || !defined(SYS_select)
   if(timeout != NULL) {
+    if(timeout->tv_sec > LONG_MAX || timeout->tv_sec < LONG_MIN) {
+      errno = EOVERFLOW;
+      return -1;
+    }
     ok_timeout.tv_sec = (__old_time_t) (timeout->tv_sec);
     ok_timeout.tv_usec = (long) (timeout->tv_usec);
     ok_p = &ok_timeout;
@@ -459,6 +463,10 @@ int select(int nfds, fd_set *rfds, fd_set *wfds, fd_set *efds, struct timeval *t
 #if defined(__i386__) || defined(__arm__)
   long args[5];
   if(timeout != NULL) {
+    if(timeout->tv_sec > LONG_MAX || timeout->tv_sec < LONG_MIN) {
+      errno = EOVERFLOW;
+      return -1;
+    }
     ok_timeout.tv_sec = (__old_time_t) (timeout->tv_sec);
     ok_timeout.tv_usec = (long) (timeout->tv_usec);
     ok_p = &ok_timeout;
@@ -471,6 +479,10 @@ int select(int nfds, fd_set *rfds, fd_set *wfds, fd_set *efds, struct timeval *t
   SYSCALL1(SYS_select, r, errno, args);
 #else
   if(timeout != NULL) {
+    if(timeout->tv_sec > LONG_MAX || timeout->tv_sec < LONG_MIN) {
+      errno = EOVERFLOW;
+      return -1;
+    }
     ok_timeout.tv_sec = (__old_time_t) (timeout->tv_sec);
     ok_timeout.tv_usec = (long) (timeout->tv_usec);
     ok_p = &ok_timeout;
@@ -781,6 +793,10 @@ int nanosleep(const struct timespec *rqts, struct timespec *rmts)
   struct __old_timespec ok_rqts;
   struct __old_timespec ok_rmts;
   struct __old_timespec *ok_p = NULL;
+  if(rqts->tv_sec > LONG_MAX || rqts->tv_sec < LONG_MIN) {
+    errno = EOVERFLOW;
+    return -1;
+  }
   ok_rqts.tv_sec = rqts->tv_sec;
   ok_rqts.tv_nsec = rqts->tv_nsec;
   if(rmts != NULL) ok_p = &ok_rmts;
