@@ -5,8 +5,8 @@
  * License, v. 2.0. If a copy of the MPL was not distributed with this
  * file, You can obtain one at https://mozilla.org/MPL/2.0/.
  */
-#ifndef _RETROLIBC_GEN_STAT_H
-#define _RETROLIBC_GEN_STAT_H
+#ifndef _RETROLIBC_GEN_STAT_TIME64_H
+#define _RETROLIBC_GEN_STAT_TIME64_H
 
 struct retrolibc_stat
 {

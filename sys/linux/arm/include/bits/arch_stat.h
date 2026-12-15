@@ -13,7 +13,7 @@
 #ifdef __USE_FILE64
 
 #ifdef __USE_TIME64
-#include <bits/gen_stat.h>
+#include <bits/gen_stat_time64.h>
 #else
 
 struct stat

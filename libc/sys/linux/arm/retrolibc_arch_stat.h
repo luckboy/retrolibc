@@ -13,7 +13,7 @@
 #ifdef RETROLIBC_USE_FILE64
 
 #ifdef RETROLIBC_USE_TIME64
-#include "retrolibc_gen_stat.h"
+#include "retrolibc_gen_stat_time64.h"
 #else
 
 struct retrolibc_stat
