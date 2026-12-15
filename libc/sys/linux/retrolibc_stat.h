@@ -15,7 +15,7 @@
 #define LONG_BIT        __WORDSIZE
 #endif
 
-#if LONG_BIT != 64 && defined(RETROLIBC_USE_TIME64)
+#if LONG_BIT != 64 && defined(RETROLIBC_USE_FILE64) && defined(RETROLIBC_USE_TIME64)
 
 struct retrolibc_statx_timestamp
 {

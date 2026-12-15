@@ -21,7 +21,7 @@
 #define S_IFCHR         0020000
 #define S_IFIFO         0010000
 
-#if __LONG_BIT != 64 && defined(__USE_TIME64)
+#if __LONG_BIT != 64 && defined(__USE_FILE64) && defined(__USE_TIME64)
 
 #define STATX_TYPE      0x00000001U
 #define STATX_MODE      0x00000002U
