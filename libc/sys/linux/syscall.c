@@ -278,10 +278,8 @@ int fchmod(int fd, mode_t mode)
 
 #ifdef L_fstat
 
-#if LONG_BIT != 64 && defined(__USE_FILE64)
-#ifdef __USE_TIME64
-void __statx_to_stat(struct statx *stx_buf, struct stat *buf);
-#endif
+#if LONG_BIT != 64 && defined(__USE_FILE64) && defined(__USE_TIME64)
+void __statx_to_stat(const struct statx *stx_buf, struct stat *buf);
 #endif
 
 int fstat(int fd, struct stat *buf)
@@ -306,10 +304,8 @@ int fstat(int fd, struct stat *buf)
 
 #ifdef L_lstat
 
-#if LONG_BIT != 64 && defined(__USE_FILE64)
-#ifdef __USE_TIME64
-void __statx_to_stat(struct statx *stx_buf, struct stat *buf);
-#endif
+#if LONG_BIT != 64 && defined(__USE_FILE64) && defined(__USE_TIME64)
+void __statx_to_stat(const struct statx *stx_buf, struct stat *buf);
 #endif
 
 int lstat(const char *path, struct stat *buf)
@@ -356,9 +352,8 @@ int mknod(const char *path, mode_t mode, dev_t dev)
 
 #ifdef L_stat
 
-#if LONG_BIT != 64 && defined(__USE_FILE64)
-#ifdef __USE_TIME64
-void __statx_to_stat(struct statx *stx_buf, struct stat *buf)
+#if LONG_BIT != 64 && defined(__USE_FILE64) && defined(__USE_TIME64)
+void __statx_to_stat(const struct statx *stx_buf, struct stat *buf)
 {
   buf->st_dev = (stx_buf->stx_dev_major & 0xfffff000ULL) << 32;
   buf->st_dev |= (stx_buf->stx_dev_major & 0x00000fffULL) << 8;
@@ -383,7 +378,6 @@ void __statx_to_stat(struct statx *stx_buf, struct stat *buf)
   buf->st_ctime = stx_buf->stx_ctime.tv_sec;
   buf->st_ctimensec = stx_buf->stx_ctime.tv_nsec;
 }
-#endif
 #endif
 
 int stat(const char *path, struct stat *buf)
