@@ -21,13 +21,13 @@ struct stat
   int st_blksize;
   unsigned __pad0;
   long long st_blocks;
-  unsigned long long st_atime;
+  long long st_atime;
   unsigned st_atimensec;
   unsigned __pad1;
-  unsigned long long st_mtime;
+  long long st_mtime;
   unsigned st_mtimensec;
   unsigned __pad2;
-  unsigned long long st_ctime;
+  long long st_ctime;
   unsigned st_ctimensec;
   unsigned __pad3;
 };
