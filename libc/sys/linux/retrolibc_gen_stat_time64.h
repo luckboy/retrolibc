@@ -8,6 +8,8 @@
 #ifndef _RETROLIBC_GEN_STAT_TIME64_H
 #define _RETROLIBC_GEN_STAT_TIME64_H
 
+#include "retrolibc_config.h"
+
 #if defined(RETROLIBC_USE_FILE64) && defined(RETROLIBC_USE_TIME64)
 
 struct retrolibc_stat
