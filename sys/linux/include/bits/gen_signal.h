@@ -48,4 +48,8 @@
 
 typedef void (*__sighandler_t)(int);
 
+struct __siginfo;
+
+typedef struct __siginfo siginfo_t;
+
 #endif

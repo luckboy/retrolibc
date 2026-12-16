@@ -8,6 +8,7 @@
 #ifndef _BITS_SIGNAL_H
 #define _BITS_SIGNAL_H
 
+#include <bits/arch_signal.h>
 #include <bits/long_bit.h>
 #include <bits/types.h>
 
@@ -96,19 +97,13 @@
 
 #define EMT_TAGOVF      1
 
-#ifdef __x86_64__
-#define __ADDR_BND_PKEY_PAD 8
-#else
-#define __ADDR_BND_PKEY_PAD 4
-#endif
-
 union sigval
 {
   int sival_int;
   void *sival_ptr;
 };
 
-typedef struct
+struct __siginfo
 {
   int si_signo;
   int si_code;
@@ -196,7 +191,7 @@ typedef struct
       unsigned int __si_arch;
     } __sigsys;
   } __si_fields;
-} siginfo_t;
+};
 
 #define si_pid          __si_fields.__kill.__si_pid
 #define si_uid          __si_fields.__kill.__si_uid
@@ -223,8 +218,6 @@ typedef struct
 #define si_call_addr    __si_fields.__sigsys.__si_call_addr
 #define si_syscall      __si_fields.__sigsys.__si_syscall
 #define si_arch         __si_fields.__sigsys.__si_arch
-
-#include <bits/arch_signal.h>
 
 #define SIGEV_SIGNAL    0
 #define SIGEV_NONE      1
