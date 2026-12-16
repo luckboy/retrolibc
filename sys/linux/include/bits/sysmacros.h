@@ -18,10 +18,10 @@
   ((((unsigned long long) (d))) & 0x000000ffU) |                        \
   ((((unsigned long long) (d)) >> 12) & 0xffffff00U))
 
-#define makedev(mjr, mnr)   ((__dev_t)                                  \
-  (((unsigned long long) ((mjr) & 0x00000fffU)) << 8) |                 \
-  (((unsigned long long) ((mnr) & 0x000000ffU))) |                      \
-  (((unsigned long long) ((mjr) & 0xfffff000U)) << 32) |                \
-  (((unsigned long long) ((mnr) & 0xffffff00U)) << 12))
+#define makedev(maj, min) ((__dev_t)                                    \
+  (((unsigned long long) ((maj) & 0x00000fffU)) << 8) |                 \
+  (((unsigned long long) ((min) & 0x000000ffU))) |                      \
+  (((unsigned long long) ((maj) & 0xfffff000U)) << 32) |                \
+  (((unsigned long long) ((min) & 0xffffff00U)) << 12))
 
 #endif
