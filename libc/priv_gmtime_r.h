@@ -8,15 +8,12 @@
 #ifndef _PRIV_GMTIME_R_H
 #define _PRIV_GMTIME_R_H
 
-#ifndef TEST
-#include <bits/config.h>
-#endif
 #include <limits.h>
 #include <time.h>
 
 #ifndef TEST
 
-#if LONG_BIT != 64 && defined(__USE_TIME64)
+#if LONG_BIT != 64 && defined(_HAVE_TIME64)
 #define TIME_T_MAX      LLONG_MAX
 #define TIME_T_MIN      LLONG_MIN
 #else

@@ -9,6 +9,12 @@
 #define _BITS_TYPES_H
 
 #include <bits/arch_types.h>
+#include <bits/config.h>
+#include <bits/long_bit.h>
+
+#if __LONG_BIT == 64 || defined(__USE_TIME64)
+#define _HAVE_TIME64    1
+#endif
 
 typedef long __blksize_t;
 typedef long __clock_t;
