@@ -21,7 +21,11 @@ struct itimerval
   struct timeval it_value;
 };
 
+#if __LINUX_VERSION_CODE >= __KERNEL_VERSION(2, 2, 0)
 #define FD_SETSIZE      1024
+#else
+#define FD_SETSIZE      256
+#endif
 
 typedef struct
 {
