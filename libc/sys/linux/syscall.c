@@ -15,6 +15,7 @@
 #include <sys/mman.h>
 #include <sys/resource.h>
 #include <sys/stat.h>
+#include <sys/sysmacros.h>
 #include <sys/time.h>
 #include <sys/wait.h>
 #include <fcntl.h>
@@ -356,19 +357,13 @@ int mknod(const char *path, mode_t mode, dev_t dev)
 #if LONG_BIT != 64 && defined(__USE_FILE64) && defined(__USE_TIME64)
 void __statx_to_stat(const struct statx *stx_buf, struct stat *buf)
 {
-  buf->st_dev = (stx_buf->stx_dev_major & 0xfffff000ULL) << 32;
-  buf->st_dev |= (stx_buf->stx_dev_major & 0x00000fffULL) << 8;
-  buf->st_dev |= (stx_buf->stx_dev_minor & 0xffffff00ULL) << 12;
-  buf->st_dev |= (stx_buf->stx_dev_minor & 0x000000ffULL);
+  buf->st_dev = makedev(stx_buf->stx_dev_major, stx_buf->stx_dev_minor);
   buf->st_ino = stx_buf->stx_ino;
   buf->st_nlink = stx_buf->stx_nlink;
   buf->st_mode = stx_buf->stx_mode;
   buf->st_uid = stx_buf->stx_uid;
   buf->st_gid = stx_buf->stx_gid;
-  buf->st_rdev = (stx_buf->stx_rdev_major & 0xfffff000ULL) << 32;
-  buf->st_rdev |= (stx_buf->stx_rdev_major & 0x00000fffULL) << 8;
-  buf->st_rdev |= (stx_buf->stx_rdev_minor & 0xffffff00ULL) << 12;
-  buf->st_rdev |= (stx_buf->stx_rdev_minor & 0x000000ffULL);
+  buf->st_rdev = makedev(stx_buf->stx_rdev_major, stx_buf->stx_rdev_minor);
   buf->st_size = stx_buf->stx_size;
   buf->st_blksize = stx_buf->stx_blksize;
   buf->st_blocks = stx_buf->stx_blocks;
