@@ -12,6 +12,8 @@
 #include <bits/long_bit.h>
 #include <bits/types.h>
 
+#if __LONG_BIT == 64 || defined(__USE_IPC64)
+
 struct semid_ds
 {
   struct ipc_perm sem_perm;
@@ -39,5 +41,7 @@ struct semid_ds
   unsigned long __unused3;
   unsigned long __unused4;
 };
+
+#endif
 
 #endif

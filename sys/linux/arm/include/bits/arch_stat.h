@@ -9,12 +9,11 @@
 #define _BITS_ARCH_STAT_H
 
 #include <bits/config.h>
+#include <bits/gen_stat_time64.h>
 
 #ifdef __USE_FILE64
 
-#ifdef __USE_TIME64
-#include <bits/gen_stat_time64.h>
-#else
+#ifndef __USE_TIME64
 
 struct stat
 {

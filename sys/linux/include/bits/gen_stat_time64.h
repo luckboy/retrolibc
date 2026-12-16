@@ -8,6 +8,10 @@
 #ifndef _BITS_GEN_STAT_TIME64_H
 #define _BITS_GEN_STAT_TIME64_H
 
+#include <bits/config.h>
+
+#if defined(__USE_FILE64) && defined(__USE_TIME64)
+
 struct stat
 {
   unsigned long long st_dev;
@@ -31,5 +35,7 @@ struct stat
   unsigned st_ctimensec;
   unsigned __pad3;
 };
+
+#endif
 
 #endif
