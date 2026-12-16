@@ -8,6 +8,8 @@
 #ifndef _RETROLIBC_GEN_STAT_TIME64_H
 #define _RETROLIBC_GEN_STAT_TIME64_H
 
+#if defined(RETROLIBC_USE_FILE64) && defined(RETROLIBC_USE_TIME64)
+
 struct retrolibc_stat
 {
   unsigned long long st_dev;
@@ -18,18 +20,20 @@ struct retrolibc_stat
   unsigned st_gid;
   unsigned long long st_rdev;
   long long st_size;
-  int st_blksize;
-  unsigned __pad0;
+  long st_blksize;
+  unsigned long __pad0;
   long long st_blocks;
   unsigned long long st_atime1;
-  unsigned st_atimensec;
-  unsigned __pad1;
+  unsigned long st_atimensec;
+  unsigned long __pad1;
   unsigned long long st_mtime1;
-  unsigned st_mtimensec;
-  unsigned __pad2;
+  unsigned long st_mtimensec;
+  unsigned long __pad2;
   unsigned long long st_ctime1;
-  unsigned st_ctimensec;
-  unsigned __pad3;
+  unsigned long st_ctimensec;
+  unsigned long __pad3;
 };
+
+#endif
 
 #endif

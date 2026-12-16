@@ -22,18 +22,18 @@ struct stat
   unsigned st_gid;
   unsigned long long st_rdev;
   long long st_size;
-  int st_blksize;
-  unsigned __pad0;
+  long st_blksize;
+  unsigned long __pad0;
   long long st_blocks;
   long long st_atime;
-  unsigned st_atimensec;
-  unsigned __pad1;
+  unsigned long st_atimensec;
+  unsigned long __pad1;
   long long st_mtime;
-  unsigned st_mtimensec;
-  unsigned __pad2;
+  unsigned long st_mtimensec;
+  unsigned long __pad2;
   long long st_ctime;
-  unsigned st_ctimensec;
-  unsigned __pad3;
+  unsigned long st_ctimensec;
+  unsigned long __pad3;
 };
 
 #endif

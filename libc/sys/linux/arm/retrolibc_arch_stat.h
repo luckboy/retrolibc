@@ -9,12 +9,11 @@
 #define _RETROLIBC_ARCH_STAT_H
 
 #include "retrolibc_config.h"
+#include "retrolibc_gen_stat_time64.h"
 
 #ifdef RETROLIBC_USE_FILE64
 
-#ifdef RETROLIBC_USE_TIME64
-#include "retrolibc_gen_stat_time64.h"
-#else
+#ifndef RETROLIBC_USE_TIME64
 
 struct retrolibc_stat
 {
