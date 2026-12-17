@@ -67,7 +67,7 @@ struct rlimit
 
 #endif
 
-#if __LONG_BIT == 64 || defined(__USE_FILE64)
+#if __LINUX_VERSION_CODE >= __KERNEL_VERSION(2, 4, 0)
 
 #define __OLD_RLIM_INFINITY (~0UL)
 
@@ -75,6 +75,20 @@ struct __old_rlimit
 {
   unsigned long rlim_cur;
   unsigned long rlim_max;
+};
+
+#else
+
+#if __LONG_BIT == 64
+#define __OLD_RLIM_INFINITY 0x7fffffffffffffffL
+#else
+#define __OLD_RLIM_INFINITY 0x7fffffffL
+#endif
+
+struct __old_rlimit
+{
+  long rlim_cur;
+  long rlim_max;
 };
 
 #endif
