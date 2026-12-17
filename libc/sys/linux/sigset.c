@@ -6,9 +6,9 @@
  * file, You can obtain one at https://mozilla.org/MPL/2.0/.
  */
 #include <errno.h>
- #include <limits.h>
-#include <stddef.h>
+#include <limits.h>
 #include <signal.h>
+#include <stddef.h>
 
 #ifdef L_sigaddset
 int sigaddset(sigset_t *set, int signum)
