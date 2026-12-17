@@ -17,7 +17,15 @@
 #if __LONG_BIT != 64 && defined(__USE_FILE64)
 #define RLIM_INFINITY   (~0ULL)
 #else
+#if __LINUX_VERSION_CODE >= __KERNEL_VERSION(2, 4, 0)
 #define RLIM_INFINITY   (~0UL)
+#else
+#if __LONG_BIT == 64
+#define RLIM_INFINITY   0x7fffffffffffffffL
+#else
+#define RLIM_INFINITY   0x7fffffffL
+#endif
+#endif
 #endif
 
 #define RLIM_SAVED_MAX  RLIM_INFINITY
@@ -35,6 +43,8 @@ struct rlimit
 
 #else
 
+#if __LINUX_VERSION_CODE >= __KERNEL_VERSION(2, 4, 0)
+
 typedef unsigned long rlim_t;
 
 struct rlimit
@@ -42,6 +52,18 @@ struct rlimit
   unsigned long rlim_cur;
   unsigned long rlim_max;
 };
+
+#else
+
+typedef long rlim_t;
+
+struct rlimit
+{
+  long rlim_cur;
+  long rlim_max;
+};
+
+#endif
 
 #endif
 

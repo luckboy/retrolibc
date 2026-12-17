@@ -206,7 +206,7 @@ int getrlimit(int resource, struct rlimit *rlim)
   if(r == -1 && errno == ENOSYS) {
     struct __old_rlimit ok_rlim;
     errno = saved_errno;
-#if __LINUX_VERSION_CODE >= __KERNEL_VERSION(2, 4, 0) || !defined(SYS_getrlimit)
+#if (__LINUX_VERSION_CODE >= __KERNEL_VERSION(2, 4, 0) && defined(SYS_ugetrlimit)) || !defined(SYS_getrlimit)
     SYSCALL2(SYS_ugetrlimit, r, errno, resource, &ok_rlim);
 #else
     SYSCALL2(SYS_getrlimit, r, errno, resource, &ok_rlim);
@@ -217,7 +217,7 @@ int getrlimit(int resource, struct rlimit *rlim)
     }
   }
 #else
-#if __LINUX_VERSION_CODE >= __KERNEL_VERSION(2, 4, 0) || !defined(SYS_getrlimit)
+#if (__LINUX_VERSION_CODE >= __KERNEL_VERSION(2, 4, 0) && defined(SYS_ugetrlimit)) || !defined(SYS_getrlimit)
   SYSCALL2(SYS_ugetrlimit, r, errno, resource, rlim);
 #else
   SYSCALL2(SYS_getrlimit, r, errno, resource, rlim);
