@@ -24,6 +24,12 @@ typedef int sig_atomic_t;
 extern "C" {
 #endif
 
+int sigaddset(sigset_t *set, int signum);
+int sigdelset(sigset_t *set, int signum);
+int sigemptyset(sigset_t *set);
+int sigfillset(sigset_t *set);
+int sigismember(const sigset_t *set, int signum);
+
 int kill(pid_t pid, int sig);
 int sigaction(int sig, const struct sigaction *new_act, struct sigaction *old_act);
 int sigaltstack(const stack_t *new_ss, stack_t *old_ss);

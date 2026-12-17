@@ -61,6 +61,13 @@ FILE_OBJS = \
 	$(BUILD_DIR)/file_setvbuf.o \
 	$(BUILD_DIR)/file_ungetc.o
 
+SIGSET_OBJS = \
+	$(BUILD_DIR)/sigset_sigaddset.o \
+	$(BUILD_DIR)/sigset_sigdelset.o \
+	$(BUILD_DIR)/sigset_sigemptyset.o \
+	$(BUILD_DIR)/sigset_sigfillset.o \
+	$(BUILD_DIR)/sigset_sigismember.o
+
 STDIO_OBJS = \
 	$(BUILD_DIR)/stdio_fgetc.o \
 	$(BUILD_DIR)/stdio_fgets.o \
@@ -282,6 +289,7 @@ OBJS = \
 	$(CTYPE_OBJS) \
 	$(FD_SET_OBJS) \
 	$(FILE_OBJS) \
+	$(SIGSET_OBJS) \
 	$(STDIO_OBJS) \
 	$(STDLIB_OBJS) \
 	$(STRING_OBJS) \
@@ -645,6 +653,20 @@ $(BUILD_DIR)/fd_set_%.o: sys/$(TARGET_SYS)/fd_set.c $(BUILD_DIR)/.empty
 $(BUILD_DIR)/file_%.o: file.c $(BUILD_DIR)/.empty
 	$(CC) $(CFLAGS) $(EXTRA_CFLAGS) -DL_$* -c -o $@ $<
 
+$(BUILD_DIR)/sigset_%.o: sys/$(TARGET_SYS)/$(TARGET_ARCH)/sigset.S $(BUILD_DIR)/.empty
+	$(CC) $(CFLAGS) $(EXTRA_CFLAGS) -DL_$* -c -o $@ $<
+
+$(BUILD_DIR)/sigset_%.o: sys/$(TARGET_SYS)/$(TARGET_ARCH)/sigset.c $(BUILD_DIR)/.empty
+	$(CC) $(CFLAGS) $(EXTRA_CFLAGS) -DL_$* -c -o $@ $<
+
+ifdef TARGET_COMMON_ARCH
+$(BUILD_DIR)/sigset_%.o: sys/$(TARGET_SYS)/$(TARGET_COMMON_ARCH)/sigset.c $(BUILD_DIR)/.empty
+	$(CC) $(CFLAGS) $(EXTRA_CFLAGS) -DL_$* -c -o $@ $<
+endif
+
+$(BUILD_DIR)/sigset_%.o: sys/$(TARGET_SYS)/sigset.c $(BUILD_DIR)/.empty
+	$(CC) $(CFLAGS) $(EXTRA_CFLAGS) -DL_$* -c -o $@ $<
+	
 $(BUILD_DIR)/stdio_%.o: stdio.c $(BUILD_DIR)/.empty
 	$(CC) $(CFLAGS) $(EXTRA_CFLAGS) -DL_$* -c -o $@ $<
 	
@@ -695,6 +717,20 @@ $(BUILD_DIR)/fd_set_%.o.d: sys/$(TARGET_SYS)/fd_set.c $(BUILD_DIR)/.empty
 
 $(BUILD_DIR)/file_%.o.d: file.c $(BUILD_DIR)/.empty
 	$(CC) $(CFLAGS) $(EXTRA_CFLAGS) -DL_$* -MM -MT $(BUILD_DIR)/file_$*.o $< > $@
+
+$(BUILD_DIR)/sigset_%.o.d: sys/$(TARGET_SYS)/$(TARGET_ARCH)/sigset.S $(BUILD_DIR)/.empty
+	$(CC) $(CFLAGS) $(EXTRA_CFLAGS) -DL_$* -MM -MT $(BUILD_DIR)/fd_set_$*.o $< > $@
+
+$(BUILD_DIR)/sigset_%.o.d: sys/$(TARGET_SYS)/$(TARGET_ARCH)/sigset.c $(BUILD_DIR)/.empty
+	$(CC) $(CFLAGS) $(EXTRA_CFLAGS) -DL_$* -MM -MT $(BUILD_DIR)/sigset_$*.o $< > $@
+
+ifdef TARGET_COMMON_ARCH
+$(BUILD_DIR)/sigset_%.o.d: sys/$(TARGET_SYS)/$(TARGET_COMMON_ARCH)/sigset.c $(BUILD_DIR)/.empty
+	$(CC) $(CFLAGS) $(EXTRA_CFLAGS) -DL_$* -MM -MT $(BUILD_DIR)/sigset_$*.o $< > $@
+endif
+
+$(BUILD_DIR)/sigset_%.o.d: sys/$(TARGET_SYS)/sigset.c $(BUILD_DIR)/.empty
+	$(CC) $(CFLAGS) $(EXTRA_CFLAGS) -DL_$* -MM -MT $(BUILD_DIR)/sigset_$*.o $< > $@
 
 $(BUILD_DIR)/stdio_%.o.d: stdio.c $(BUILD_DIR)/.empty
 	$(CC) $(CFLAGS) $(EXTRA_CFLAGS) -DL_$* -MM -MT $(BUILD_DIR)/stdio_$*.o $< > $@
