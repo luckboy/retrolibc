@@ -22,6 +22,12 @@ CTYPE_OBJS = \
 	$(BUILD_DIR)/ctype_tolower.o \
 	$(BUILD_DIR)/ctype_toupper.o
 
+FD_SET_OBJS = \
+	$(BUILD_DIR)/fd_set_fd_clr.o \
+	$(BUILD_DIR)/fd_set_fd_isset.o \
+	$(BUILD_DIR)/fd_set_fd_set.o \
+	$(BUILD_DIR)/fd_set_fd_zero.o
+
 FILE_OBJS = \
 	$(BUILD_DIR)/file_stdin.o \
 	$(BUILD_DIR)/file_stdout.o \
@@ -274,6 +280,7 @@ TIME_OBJS = \
 
 OBJS = \
 	$(CTYPE_OBJS) \
+	$(FD_SET_OBJS) \
 	$(FILE_OBJS) \
 	$(STDIO_OBJS) \
 	$(STDLIB_OBJS) \
@@ -621,6 +628,20 @@ TEST = $(TEST_BUILD_DIR)/test
 $(BUILD_DIR)/ctype_%.o: ctype.c $(BUILD_DIR)/.empty
 	$(CC) $(CFLAGS) $(EXTRA_CFLAGS) -DL_$* -c -o $@ $<
 
+$(BUILD_DIR)/fd_set_%.o: sys/$(TARGET_SYS)/$(TARGET_ARCH)/fd_set.S $(BUILD_DIR)/.empty
+	$(CC) $(CFLAGS) $(EXTRA_CFLAGS) -DL_$* -c -o $@ $<
+
+$(BUILD_DIR)/fd_set_%.o: sys/$(TARGET_SYS)/$(TARGET_ARCH)/fd_set.c $(BUILD_DIR)/.empty
+	$(CC) $(CFLAGS) $(EXTRA_CFLAGS) -DL_$* -c -o $@ $<
+
+ifdef TARGET_COMMON_ARCH
+$(BUILD_DIR)/fd_set_%.o: sys/$(TARGET_SYS)/$(TARGET_COMMON_ARCH)/fd_set.c $(BUILD_DIR)/.empty
+	$(CC) $(CFLAGS) $(EXTRA_CFLAGS) -DL_$* -c -o $@ $<
+endif
+
+$(BUILD_DIR)/fd_set_%.o: sys/$(TARGET_SYS)/fd_set.c $(BUILD_DIR)/.empty
+	$(CC) $(CFLAGS) $(EXTRA_CFLAGS) -DL_$* -c -o $@ $<
+
 $(BUILD_DIR)/file_%.o: file.c $(BUILD_DIR)/.empty
 	$(CC) $(CFLAGS) $(EXTRA_CFLAGS) -DL_$* -c -o $@ $<
 
@@ -657,6 +678,20 @@ $(BUILD_DIR)/time_%.o: time.c $(BUILD_DIR)/.empty
 
 $(BUILD_DIR)/ctype_%.o.d: ctype.c $(BUILD_DIR)/.empty
 	$(CC) $(CFLAGS) $(EXTRA_CFLAGS) -DL_$* -MM -MT $(BUILD_DIR)/ctype_$*.o $< > $@
+
+$(BUILD_DIR)/fd_set_%.o.d: sys/$(TARGET_SYS)/$(TARGET_ARCH)/fd_set.S $(BUILD_DIR)/.empty
+	$(CC) $(CFLAGS) $(EXTRA_CFLAGS) -DL_$* -MM -MT $(BUILD_DIR)/fd_set_$*.o $< > $@
+
+$(BUILD_DIR)/fd_set_%.o.d: sys/$(TARGET_SYS)/$(TARGET_ARCH)/fd_set.c $(BUILD_DIR)/.empty
+	$(CC) $(CFLAGS) $(EXTRA_CFLAGS) -DL_$* -MM -MT $(BUILD_DIR)/fd_set_$*.o $< > $@
+
+ifdef TARGET_COMMON_ARCH
+$(BUILD_DIR)/fd_set_%.o.d: sys/$(TARGET_SYS)/$(TARGET_COMMON_ARCH)/fd_set.c $(BUILD_DIR)/.empty
+	$(CC) $(CFLAGS) $(EXTRA_CFLAGS) -DL_$* -MM -MT $(BUILD_DIR)/fd_set_$*.o $< > $@
+endif
+
+$(BUILD_DIR)/fd_set_%.o.d: sys/$(TARGET_SYS)/fd_set.c $(BUILD_DIR)/.empty
+	$(CC) $(CFLAGS) $(EXTRA_CFLAGS) -DL_$* -MM -MT $(BUILD_DIR)/fd_set_$*.o $< > $@
 
 $(BUILD_DIR)/file_%.o.d: file.c $(BUILD_DIR)/.empty
 	$(CC) $(CFLAGS) $(EXTRA_CFLAGS) -DL_$* -MM -MT $(BUILD_DIR)/file_$*.o $< > $@
