@@ -206,14 +206,22 @@ int getrlimit(int resource, struct rlimit *rlim)
   if(r == -1 && errno == ENOSYS) {
     struct __old_rlimit ok_rlim;
     errno = saved_errno;
+#if __LINUX_VERSION_CODE >= __KERNEL_VERSION(2, 4, 0) || !defined(SYS_getrlimit)
+    SYSCALL2(SYS_ugetrlimit, r, errno, resource, &ok_rlim);
+#else
     SYSCALL2(SYS_getrlimit, r, errno, resource, &ok_rlim);
+#endif
     if(r != -1) {
       rlim->rlim_cur = (ok_rlim.rlim_cur == __OLD_RLIM_INFINITY ? RLIM_INFINITY : ok_rlim.rlim_cur);
       rlim->rlim_max = (ok_rlim.rlim_max == __OLD_RLIM_INFINITY ? RLIM_INFINITY : ok_rlim.rlim_max);
     }
   }
 #else
+#if __LINUX_VERSION_CODE >= __KERNEL_VERSION(2, 4, 0) || !defined(SYS_getrlimit)
+  SYSCALL2(SYS_ugetrlimit, r, errno, resource, rlim);
+#else
   SYSCALL2(SYS_getrlimit, r, errno, resource, rlim);
+#endif
 #endif
   return (int) r;
 }

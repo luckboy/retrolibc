@@ -325,6 +325,10 @@ OBJS = \
 	$(BUILD_DIR)/valloc.o \
 	$(BUILD_DIR)/week_day_names.o
 
+ifeq ($(TARGET_SYS), linux)
+OBJS += $(BUILD_DIR)/restorer.o
+endif
+	
 DEPS = $(addsuffix .d, $(OBJS))
 	
 TEST_CTYPE_OBJS = \
