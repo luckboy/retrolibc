@@ -33,12 +33,16 @@
 #define LONG_BIT        __WORDSIZE
 #endif
 
-#ifdef RETROLIBC_SYSCALL
+#ifdef TEST
+#undef __LINUX_VERSION_CODE
+#undef __KERNEL_VERSION
 #undef __USE_FILE64
 #undef __USE_FS64
 #undef __USE_IPC64
 #undef __USE_RT_SIGNAL
 #undef __USE_TIME64
+#define __LINUX_VERSION_CODE RETROLIBC_LINUX_VERSION_CODE
+#define __KERNEL_VERSION(a, b, c) RETROLIBC_KERNEL_VERSION((a), (b), (c))
 #ifdef RETROLIBC_USE_FILE64
 #define __USE_FILE64 1
 #endif
@@ -66,6 +70,10 @@
 
 #ifndef AT_EMPTY_PATH
 #define AT_EMPTY_PATH   0x1000
+#endif
+
+#ifndef SA_RESTORER
+#define SA_RESTORER     0x04000000
 #endif
 
 #ifdef TEST

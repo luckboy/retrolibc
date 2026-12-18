@@ -9,17 +9,26 @@
 #define _RETROLIBC_SYSCALL_H
 
 #include <sys/mman.h>
+#include <sys/resource.h>
 #include <sys/stat.h>
 #include <sys/sysmacros.h>
+#include <sys/time.h>
 #include <sys/types.h>
 #include <fcntl.h>
 #include <inttypes.h>
+#include <signal.h>
 #include <stdarg.h>
 #include <stddef.h>
+#include <time.h>
 #include <unistd.h>
 #include "retrolibc_config.h"
 #include "retrolibc_fcntl.h"
+#include "retrolibc_resource.h"
+#include "retrolibc_rusage.h"
+#include "retrolibc_signal.h"
 #include "retrolibc_stat.h"
+#include "retrolibc_time.h"
+#include "retrolibc_timespec.h"
 #include "retrolibc_types.h"
 
 #ifndef PAGE_SIZE
@@ -31,6 +40,8 @@
 #ifdef RETROLIBC_SYSCALL
 #define blkcnt_t retrolibc_blkcnt_t
 #define blksize_t retrolibc_blksize_t
+#define clock_t retrolibc_clock_t
+#define clockid_t retrolibc_clockid_t
 #define dev_t retrolibc_dev_t
 #define fsblkcnt_t retrolibc_fsblkcnt_t
 #define fsfilcnt_t retrolibc_fsfilcnt_t
@@ -70,6 +81,30 @@ int retrolibc_munmap(void *addr, size_t len);
 #define munmap retrolibc_munmap
 #endif
 
+/* sys/resource.h */
+
+int retrolibc_getpriority(int which, id_t who);
+int retrolibc_getrlimit(int resource, struct retrolibc_rlimit *rlim);
+int retrolibc_getrusage(int who, struct retrolibc_rusage *usage);
+int retrolibc_setpriority(int which, id_t who, int nice);
+int retrolibc_setrlimit(int resource, const struct retrolibc_rlimit *rlim);
+
+#ifdef RETROLIBC_SYSCALL
+
+#undef RLIM_INFINITY
+#define RLIM_INFINITY   RETROLIBC_RLIM_INFINITY
+
+#define rlimit retrolibc_rlimit
+#define rusage retrolibc_rusage
+
+#define getpriority retrolibc_getpriority
+#define getrlimit retrolibc_getrlimit
+#define getrusage retrolibc_getrusage
+#define setpriority retrolibc_setpriority
+#define setrlimit retrolibc_setrlimit
+
+#endif
+
 /* sys/stat.h */
 
 int retrolibc_chmod(const char *path, retrolibc_mode_t mode);
@@ -97,6 +132,37 @@ retrolibc_mode_t retrolibc_umask(retrolibc_mode_t cmask);
 #define __statx_to_stat retrolibc___statx_to_stat
 #endif
 
+/* sys/time.h */
+
+int retrolibc_getitimer(int which, struct retrolibc_itimerval *value);
+int retrolibc_setitimer(int which, const struct retrolibc_itimerval *new_value, struct retrolibc_itimerval *old_value);
+int retrolibc_gettimeofday(struct retrolibc_timeval *tv, void *tz);
+int retrolibc_select(int nfds, retrolibc_fd_set *rfds, retrolibc_fd_set *wfds, retrolibc_fd_set *efds, struct retrolibc_timeval *timeout);
+int retrolibc_utimes(const char *path, const struct retrolibc_timeval times[2]);
+
+#ifdef RETROLIBC_SYSCALL
+#define fd_set retrolibc_fd_set
+#define getitimer retrolibc_getitimer
+#define setitimer retrolibc_setitimer
+#define gettimeofday retrolibc_gettimeofday
+#define select retrolibc_select
+#define utimes retrolibc_utimes
+#define itimerval retrolibc_itimerval
+#define timeval retrolibc_timeval
+#endif
+
+/* sys/wait.h */
+
+retrolibc_pid_t retrolibc_wait(int *wstatus);
+retrolibc_pid_t retrolibc_wait3(int *wstatus, int options, struct retrolibc_rusage *usage);
+retrolibc_pid_t retrolibc_waitpid(retrolibc_pid_t pid, int *wstatus, int options);
+
+#ifdef RETROLIBC_SYSCALL
+#define wait retrolibc_wait
+#define wait3 retrolibc_wait3
+#define waitpid retrolibc_waitpid
+#endif
+
 /* fcntl.h */
 
 int retrolibc_creat(const char *path, retrolibc_mode_t mode);
@@ -109,6 +175,45 @@ int retrolibc_open(const char *path, int oflags, ...);
 #define creat retrolibc_creat
 #define fcntl retrolibc_fcntl
 #define open retrolibc_open
+#endif
+
+/* signal.h */
+
+int retrolibc_kill(retrolibc_pid_t pid, int sig);
+int retrolibc_sigaction(int sig, const struct retrolibc_sigaction *new_act, struct retrolibc_sigaction *old_act);
+int retrolibc_sigaltstack(const retrolibc_stack_t *new_ss, retrolibc_stack_t *old_ss);
+int retrolibc_sigpending(retrolibc_sigset_t *set);
+int retrolibc_sigprocmask(int how, const retrolibc_sigset_t *new_set, retrolibc_sigset_t *old_set);
+int retrolibc_sigsuspend(const retrolibc_sigset_t *sigmask);
+
+#ifdef RETROLIBC_SYSCALL
+#undef _NSIG
+#define _NSIG RETROLIBC__NSIG
+#define sigset_t retrolibc_sigset_t
+#define stack_t retrolibc_stack_t
+#define kill retrolibc_kill
+#define sigaction retrolibc_sigaction
+#define sigaltstack retrolibc_sigaltstack
+#define sigpending retrolibc_sigpending
+#define sigprocmask retrolibc_sigprocmask
+#define sigsuspend retrolibc_sigsuspend
+#define __restorer retrolibc___restorer
+#define __rt_restorer retrolibc___rt_restorer
+#endif
+
+/* time.h */
+
+int retrolibc_clock_getres(retrolibc_clockid_t clock_id, struct retrolibc_timespec *res);
+int retrolibc_clock_gettime(retrolibc_clockid_t clock_id, struct retrolibc_timespec *ts);
+int retrolibc_clock_settime(retrolibc_clockid_t clock_id, const struct retrolibc_timespec *ts);
+int retrolibc_nanosleep(const struct retrolibc_timespec *rqts, struct retrolibc_timespec *rmts);
+
+#ifdef RETROLIBC_SYSCALL
+#define clock_getres retrolibc_clock_getres
+#define clock_gettime retrolibc_clock_gettime
+#define clock_settime retrolibc_clock_settime
+#define nanosleep retrolibc_nanosleep
+#define timespec retrolibc_timespec
 #endif
 
 /* unistd.h */
@@ -225,6 +330,49 @@ char *retrolibc___nosys_getcwd(char *buf, size_t size);
 
 #ifdef RETROLIBC_SYSCALL
 #define __nosys_getcwd retrolibc___nosys_getcwd
+#endif
+
+/* fd_set.c */
+
+void retrolibc_FD_CLR(int fd, retrolibc_fd_set *fds);
+int retrolibc_FD_ISSET(int fd, retrolibc_fd_set *fds);
+void retrolibc_FD_SET(int fd, retrolibc_fd_set *fds);
+void retrolibc_FD_ZERO(retrolibc_fd_set *fds);
+
+#ifdef RETROLIBC_FD_SET
+#define fd_set retrolibc_fd_set
+#undef FD_CLR
+#undef FD_ISSET
+#undef FD_SET
+#undef FD_ZERO
+#define FD_CLR retrolibc_FD_CLR
+#define FD_ISSET retrolibc_FD_ISSET
+#define FD_SET retrolibc_FD_SET
+#define FD_ZERO retrolibc_FD_ZERO
+#endif
+
+/* sigset.c */
+
+int retrolibc_sigaddset(retrolibc_sigset_t *set, int signum);
+int retrolibc_sigdelset(retrolibc_sigset_t *set, int signum);
+int retrolibc_sigemptyset(retrolibc_sigset_t *set);
+int retrolibc_sigfillset(retrolibc_sigset_t *set);
+int retrolibc_sigismember(const retrolibc_sigset_t *set, int signum);
+
+#ifdef RETROLIBC_SIGSET
+#undef _NSIG
+#define _NSIG RETROLIBC__NSIG
+#define sigset_t retrolibc_sigset_t
+#undef sigaddset
+#undef sigdelset
+#undef sigemptyset
+#undef sigfillset
+#undef sigismember
+#define sigaddset retrolibc_sigaddset
+#define sigdelset retrolibc_sigdelset
+#define sigemptyset retrolibc_sigemptyset
+#define sigfillset retrolibc_sigfillset
+#define sigismember retrolibc_sigismember
 #endif
 
 #endif

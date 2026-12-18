@@ -11,10 +11,16 @@
 #include "retrolibc_arch_types.h"
 
 typedef long retrolibc_blksize_t;
+typedef long retrolibc_clock_t;
+typedef int retrolibc_clockid_t;
 typedef int retrolibc_key_t;
 typedef int retrolibc_pid_t;
 typedef long retrolibc_suseconds_t;
 typedef long retrolibc_old_time_t;
 typedef unsigned long retrolibc_useconds_t;
+
+#ifdef RETROLIBC_SYSCALL
+#define __old_time_t retrolibc_old_time_t
+#endif
 
 #endif

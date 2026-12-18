@@ -5,8 +5,17 @@
  * License, v. 2.0. If a copy of the MPL was not distributed with this
  * file, You can obtain one at https://mozilla.org/MPL/2.0/.
  */
-#include <bits/config.h>
 #include <sys/syscall.h>
+#ifndef TEST
+#include <bits/config.h>
+#else
+#include "retrolibc_config.h"
+#ifdef RETROLIBC_USE_RT_SIGNAL
+#define __USE_RT_SIGNAL 1
+#endif
+#define __restorer retrolibc___restorer
+#define __rt_restorer retrolibc___rt_restorer
+#endif
 
         .text
 
@@ -25,3 +34,5 @@ __rt_restorer:
         int $0x80
         .size __rt_restorer, . - __rt_restorer
 #endif
+
+        .section .note.GNU-stack, "", @progbits

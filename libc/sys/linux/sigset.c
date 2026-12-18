@@ -7,8 +7,17 @@
  */
 #include <errno.h>
 #include <limits.h>
-#include <signal.h>
 #include <stddef.h>
+#ifndef TEST
+#include <signal.h>
+#else
+#define RETROLIBC_SIGSET
+#include "retrolibc_syscall.h"
+#endif
+
+#ifndef LONG_BIT
+#define LONG_BIT        __WORDSIZE
+#endif
 
 #ifdef L_sigaddset
 int sigaddset(sigset_t *set, int signum)

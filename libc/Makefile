@@ -348,6 +348,12 @@ TEST_CTYPE_OBJS = \
 	$(TEST_BUILD_DIR)/ctype_tolower.o \
 	$(TEST_BUILD_DIR)/ctype_toupper.o
 
+TEST_FD_SET_OBJS = \
+	$(TEST_BUILD_DIR)/fd_set_fd_clr.o \
+	$(TEST_BUILD_DIR)/fd_set_fd_isset.o \
+	$(TEST_BUILD_DIR)/fd_set_fd_set.o \
+	$(TEST_BUILD_DIR)/fd_set_fd_zero.o
+
 TEST_FILE_OBJS = \
 	$(TEST_BUILD_DIR)/file_stdin.o \
 	$(TEST_BUILD_DIR)/file_stdout.o \
@@ -380,6 +386,13 @@ TEST_FILE_OBJS = \
 	$(TEST_BUILD_DIR)/file_putc_unlocked.o \
 	$(TEST_BUILD_DIR)/file_setvbuf.o \
 	$(TEST_BUILD_DIR)/file_ungetc.o
+
+TEST_SIGSET_OBJS = \
+	$(TEST_BUILD_DIR)/sigset_sigaddset.o \
+	$(TEST_BUILD_DIR)/sigset_sigdelset.o \
+	$(TEST_BUILD_DIR)/sigset_sigemptyset.o \
+	$(TEST_BUILD_DIR)/sigset_sigfillset.o \
+	$(TEST_BUILD_DIR)/sigset_sigismember.o
 
 TEST_STDIO_OBJS = \
 	$(TEST_BUILD_DIR)/stdio_fgetc.o \
@@ -476,6 +489,13 @@ TEST_SYSCALL_SYS_MMAN_OBJS = \
 	$(TEST_BUILD_DIR)/syscall_munlock.o \
 	$(TEST_BUILD_DIR)/syscall_munmap.o
 
+TEST_SYSCALL_SYS_RESOURCE_OBJS = \
+	$(TEST_BUILD_DIR)/syscall_getpriority.o \
+	$(TEST_BUILD_DIR)/syscall_getrlimit.o \
+	$(TEST_BUILD_DIR)/syscall_getrusage.o \
+	$(TEST_BUILD_DIR)/syscall_setpriority.o \
+	$(TEST_BUILD_DIR)/syscall_setrlimit.o
+
 TEST_SYSCALL_SYS_STAT_OBJS = \
 	$(TEST_BUILD_DIR)/syscall_chmod.o \
 	$(TEST_BUILD_DIR)/syscall_fchmod.o \
@@ -487,11 +507,37 @@ TEST_SYSCALL_SYS_STAT_OBJS = \
 	$(TEST_BUILD_DIR)/syscall_stat.o \
 	$(TEST_BUILD_DIR)/syscall_umask.o
 
+TEST_SYSCALL_SYS_TIME_OBJS = \
+	$(TEST_BUILD_DIR)/syscall_getitimer.o \
+	$(TEST_BUILD_DIR)/syscall_setitimer.o \
+	$(TEST_BUILD_DIR)/syscall_gettimeofday.o \
+	$(TEST_BUILD_DIR)/syscall_select.o \
+	$(TEST_BUILD_DIR)/syscall_utimes.o
+
+TEST_SYSCALL_SYS_WAIT_OBJS = \
+	$(TEST_BUILD_DIR)/syscall_wait.o \
+	$(TEST_BUILD_DIR)/syscall_wait3.o \
+	$(TEST_BUILD_DIR)/syscall_waitpid.o	
+
 TEST_SYSCALL_FCNTL_OBJS = \
 	$(TEST_BUILD_DIR)/syscall_creat.o \
 	$(TEST_BUILD_DIR)/syscall_fcntl.o \
 	$(TEST_BUILD_DIR)/syscall_open.o
 
+TEST_SYSCALL_SIGNAL_OBJS = \
+	$(TEST_BUILD_DIR)/syscall_kill.o \
+	$(TEST_BUILD_DIR)/syscall_sigaction.o \
+	$(TEST_BUILD_DIR)/syscall_sigaltstack.o \
+	$(TEST_BUILD_DIR)/syscall_sigpending.o \
+	$(TEST_BUILD_DIR)/syscall_sigprocmask.o \
+	$(TEST_BUILD_DIR)/syscall_sigsuspend.o
+
+TEST_SYSCALL_TIME_OBJS = \
+	$(TEST_BUILD_DIR)/syscall_clock_getres.o \
+	$(TEST_BUILD_DIR)/syscall_clock_gettime.o \
+	$(TEST_BUILD_DIR)/syscall_clock_settime.o \
+	$(TEST_BUILD_DIR)/syscall_nanosleep.o
+	
 TEST_SYSCALL_UNISTD_OBJS = \
 	$(TEST_BUILD_DIR)/syscall_exit.o \
 	$(TEST_BUILD_DIR)/syscall_access.o \
@@ -547,8 +593,13 @@ TEST_SYSCALL_UNISTD_OBJS = \
 
 TEST_SYSCALL_OBJS = \
 	$(TEST_SYSCALL_SYS_MMAN_OBJS) \
+	$(TEST_SYSCALL_SYS_RESOURCE_OBJS) \
 	$(TEST_SYSCALL_SYS_STAT_OBJS) \
+	$(TEST_SYSCALL_SYS_TIME_OBJS) \
+	$(TEST_SYSCALL_SYS_WAIT_OBJS) \
 	$(TEST_SYSCALL_FCNTL_OBJS) \
+	$(TEST_SYSCALL_SIGNAL_OBJS) \
+	$(TEST_SYSCALL_TIME_OBJS) \
 	$(TEST_SYSCALL_UNISTD_OBJS)
 
 TEST_TIME_OBJS = \
@@ -559,13 +610,15 @@ TEST_TIME_OBJS = \
 	$(TEST_BUILD_DIR)/time_difftime.o \
 	$(TEST_BUILD_DIR)/time_gmtime.o \
 	$(TEST_BUILD_DIR)/time_localtime.o
-	
+
 TEST_OBJS = \
 	$(TEST_BUILD_DIR)/test_file_helpers.o \
 	$(TEST_CTYPE_OBJS) \
 	$(TEST_BUILD_DIR)/test_ctype_suite.o \
+	$(TEST_FD_SET_OBJS) \
 	$(TEST_FILE_OBJS) \
 	$(TEST_BUILD_DIR)/test_file_suite.o \
+	$(TEST_SIGSET_OBJS) \
 	$(TEST_STDIO_OBJS) \
 	$(TEST_BUILD_DIR)/test_stdio_suite.o \
 	$(TEST_STDLIB_OBJS) \
@@ -629,6 +682,10 @@ TEST_OBJS = \
 	$(TEST_BUILD_DIR)/week_day_names.o \
 	$(TEST_BUILD_DIR)/test.o
 
+ifeq ($(HOST_SYS), linux)
+TEST_OBJS += $(TEST_BUILD_DIR)/restorer.o
+endif
+	
 TEST_DEPS = $(addsuffix .d, $(TEST_OBJS))
 
 LIB = $(BUILD_DIR)/libc.a
@@ -770,7 +827,35 @@ $(BUILD_DIR)/time_%.o.d: time.c $(BUILD_DIR)/.empty
 $(TEST_BUILD_DIR)/ctype_%.o: ctype.c $(TEST_BUILD_DIR)/.empty
 	$(HOSTCC) $(HOSTCFLAGS) -DL_$* -c -o $@ $<
 
+$(TEST_BUILD_DIR)/fd_set_%.o: sys/$(TARGET_SYS)/$(TARGET_ARCH)/fd_set.S $(TEST_BUILD_DIR)/.empty
+	$(HOSTCC) $(HOSTCFLAGS) -DL_$* -c -o $@ $<
+
+$(TEST_BUILD_DIR)/fd_set_%.o: sys/$(TARGET_SYS)/$(TARGET_ARCH)/fd_set.c $(TEST_BUILD_DIR)/.empty
+	$(HOSTCC) $(HOSTCFLAGS) -DL_$* -c -o $@ $<
+
+ifdef TARGET_COMMON_ARCH
+$(TEST_BUILD_DIR)/fd_set_%.o: sys/$(TARGET_SYS)/$(TARGET_COMMON_ARCH)/fd_set.c $(TEST_BUILD_DIR)/.empty
+	$(HOSTCC) $(HOSTCFLAGS) -DL_$* -c -o $@ $<
+endif
+
+$(TEST_BUILD_DIR)/fd_set_%.o: sys/$(TARGET_SYS)/fd_set.c $(BUILD_DIR)/.empty
+	$(HOSTCC) $(HOSTCFLAGS) -DL_$* -c -o $@ $<
+
 $(TEST_BUILD_DIR)/file_%.o: file.c $(TEST_BUILD_DIR)/.empty
+	$(HOSTCC) $(HOSTCFLAGS) -DL_$* -c -o $@ $<
+
+$(TEST_BUILD_DIR)/sigset_%.o: sys/$(TARGET_SYS)/$(TARGET_ARCH)/sigset.S $(TEST_BUILD_DIR)/.empty
+	$(HOSTCC) $(HOSTCFLAGS) -DL_$* -c -o $@ $<
+
+$(TEST_BUILD_DIR)/sigset_%.o: sys/$(TARGET_SYS)/$(TARGET_ARCH)/sigset.c $(TEST_BUILD_DIR)/.empty
+	$(HOSTCC) $(HOSTCFLAGS) -DL_$* -c -o $@ $<
+
+ifdef TARGET_COMMON_ARCH
+$(TEST_BUILD_DIR)/sigset_%.o: sys/$(TARGET_SYS)/$(TARGET_COMMON_ARCH)/sigset.c $(TEST_BUILD_DIR)/.empty
+	$(HOSTCC) $(HOSTCFLAGS) -DL_$* -c -o $@ $<
+endif
+
+$(TEST_BUILD_DIR)/sigset_%.o: sys/$(TARGET_SYS)/sigset.c $(BUILD_DIR)/.empty
 	$(HOSTCC) $(HOSTCFLAGS) -DL_$* -c -o $@ $<
 
 $(TEST_BUILD_DIR)/stdio_%.o: stdio.c $(TEST_BUILD_DIR)/.empty
@@ -807,8 +892,36 @@ $(TEST_BUILD_DIR)/time_%.o: time.c $(TEST_BUILD_DIR)/.empty
 $(TEST_BUILD_DIR)/ctype_%.o.d: ctype.c $(TEST_BUILD_DIR)/.empty
 	$(HOSTCC) $(HOSTCFLAGS) -DL_$* -MM -MT $(TEST_BUILD_DIR)/ctype_$*.o $< > $@
 
+$(TEST_BUILD_DIR)/fd_set_%.o.d: sys/$(TARGET_SYS)/$(TARGET_ARCH)/fd_set.S $(TEST_BUILD_DIR)/.empty
+	$(HOSTCC) $(HOSTCFLAGS) -DL_$* -MM -MT $(TEST_BUILD_DIR)/fd_set_$*.o $< > $@
+
+$(TEST_BUILD_DIR)/fd_set_%.o.d: sys/$(TARGET_SYS)/$(TARGET_ARCH)/fd_set.c $(TEST_BUILD_DIR)/.empty
+	$(HOSTCC) $(HOSTCFLAGS) -DL_$* -MM -MT $(TEST_BUILD_DIR)/fd_set_$*.o $< > $@
+
+ifdef TARGET_COMMON_ARCH
+$(TEST_BUILD_DIR)/fd_set_%.o.d: sys/$(TARGET_SYS)/$(TARGET_COMMON_ARCH)/fd_set.c $(TEST_BUILD_DIR)/.empty
+	$(HOSTCC) $(HOSTCFLAGS) -DL_$* -MM -MT $(TEST_BUILD_DIR)/fd_set_$*.o $< > $@
+endif
+
+$(TEST_BUILD_DIR)/fd_set_%.o.d: sys/$(TARGET_SYS)/fd_set.c $(TEST_BUILD_DIR)/.empty
+	$(HOSTCC) $(HOSTCFLAGS) -DL_$* -MM -MT $(TEST_BUILD_DIR)/fd_set_$*.o $< > $@
+	
 $(TEST_BUILD_DIR)/file_%.o.d: file.c $(TEST_BUILD_DIR)/.empty
 	$(HOSTCC) $(HOSTCFLAGS) -DL_$* -MM -MT $(TEST_BUILD_DIR)/stdlib_$*.o $< > $@
+
+$(TEST_BUILD_DIR)/sigset_%.o.d: sys/$(TARGET_SYS)/$(TARGET_ARCH)/sigset.S $(TEST_BUILD_DIR)/.empty
+	$(HOSTCC) $(HOSTCFLAGS) -DL_$* -MM -MT $(TEST_BUILD_DIR)/sigset_$*.o $< > $@
+
+$(TEST_BUILD_DIR)/sigset_%.o.d: sys/$(TARGET_SYS)/$(TARGET_ARCH)/sigset.c $(TEST_BUILD_DIR)/.empty
+	$(HOSTCC) $(HOSTCFLAGS) -DL_$* -MM -MT $(TEST_BUILD_DIR)/sigset_$*.o $< > $@
+
+ifdef TARGET_COMMON_ARCH
+$(TEST_BUILD_DIR)/sigset_%.o.d: sys/$(TARGET_SYS)/$(TARGET_COMMON_ARCH)/sigset.c $(TEST_BUILD_DIR)/.empty
+	$(HOSTCC) $(HOSTCFLAGS) -DL_$* -MM -MT $(TEST_BUILD_DIR)/sigset_$*.o $< > $@
+endif
+
+$(TEST_BUILD_DIR)/sigset_%.o.d: sys/$(TARGET_SYS)/sigset.c $(TEST_BUILD_DIR)/.empty
+	$(HOSTCC) $(HOSTCFLAGS) -DL_$* -MM -MT $(TEST_BUILD_DIR)/sigset_$*.o $< > $@
 
 $(TEST_BUILD_DIR)/stdio_%.o.d: stdio.c $(TEST_BUILD_DIR)/.empty
 	$(HOSTCC) $(HOSTCFLAGS) -DL_$* -MM -MT $(TEST_BUILD_DIR)/stdlib_$*.o $< > $@
