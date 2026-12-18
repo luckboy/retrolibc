@@ -33,7 +33,7 @@ struct timespec
 struct __old_timespec
 {
   __old_time_t tv_sec;
-  __suseconds_t tv_nsec;
+  long tv_nsec;
 };
 
 #endif
