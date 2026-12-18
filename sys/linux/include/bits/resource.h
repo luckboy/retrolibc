@@ -8,6 +8,8 @@
 #ifndef _BITS_RESOURCE_H
 #define _BITS_RESOURCE_H
 
+#include <bits/config.h>
+#include <bits/long_bit.h>
 #include <bits/rusage.h>
 
 #define PRIO_PROCESS    0
